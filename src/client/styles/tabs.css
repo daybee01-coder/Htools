@@ -1,0 +1,84 @@
+/* Editor Tabs */
+.editor-tabs-bar {
+	height: 35px;
+	flex: none;
+	background: var(--vscode-editorGroupHeader-tabsBackground);
+	border-bottom: 1px solid var(--vscode-tab-border);
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+}
+.tab-strip { display: flex; align-items: stretch; overflow-x: auto; flex: 1; min-width: 0; }
+.editor-tab-actions { display: flex; align-items: center; gap: 6px; padding: 0 8px; flex: none; }
+.term-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 0 12px;
+	background: var(--vscode-tab-inactiveBackground);
+	color: var(--vscode-tab-inactiveForeground);
+	border-right: 1px solid var(--vscode-tab-border);
+	border-top: 2px solid transparent;
+	cursor: pointer;
+	font-size: 12.5px;
+	white-space: nowrap;
+}
+.term-tab.active {
+	background: var(--vscode-tab-activeBackground);
+	color: var(--vscode-tab-activeForeground);
+	border-top-color: var(--vscode-tab-activeBorderTop);
+}
+.term-tab .close-x { border: 0; background: transparent; color: inherit; opacity: 0.7; cursor: pointer; padding: 0 2px; font-size: 14px; }
+.term-tab .close-x:hover { opacity: 1; }
+.term-tab .tab-dirty { color: var(--vscode-editorWarning-foreground); font-size: 10px; line-height: 1; }
+.term-tab { position: relative; user-select: none; }
+.term-tab.dragging { opacity: 0.45; }
+.term-tab.drop-before::before,
+.term-tab.drop-after::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	bottom: 3px;
+	width: 2px;
+	background: var(--vscode-focusBorder);
+	pointer-events: none;
+	z-index: 5;
+}
+.term-tab.drop-before::before { left: 0; }
+.term-tab.drop-after::after { right: 0; }
+.tab-strip.drop-end { box-shadow: inset -2px 0 0 var(--vscode-focusBorder); }
+
+/* Broadcast / Sync Active SSH Tab & Pane */
+.term-tab.broadcast-active {
+	background: color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 16%, var(--vscode-tab-inactiveBackground));
+	border-top-color: var(--vscode-terminal-ansiGreen, #0dbc79);
+}
+.term-tab.active.broadcast-active {
+	background: color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 22%, var(--vscode-tab-activeBackground));
+	border-top-color: var(--vscode-terminal-ansiGreen, #0dbc79);
+}
+.broadcast-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--vscode-terminal-ansiGreen, #0dbc79);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 28%, transparent);
+	flex: none;
+}
+.broadcast-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	border: 1px solid color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 55%, transparent);
+	background: color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 16%, transparent);
+	color: var(--vscode-foreground);
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+}
+.broadcast-badge:hover {
+	background: color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 26%, transparent);
+}

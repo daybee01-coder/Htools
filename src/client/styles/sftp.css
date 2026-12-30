@@ -1,0 +1,168 @@
+/* SFTP Bottom Panel (Dual-pane Local PC | Remote SSH/WSL) */
+.sftp-dual-container {
+	flex: 1 1 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: row;
+	overflow: hidden;
+}
+.sftp-pane {
+	flex: 1 1 0;
+	min-width: 180px;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.sftp-pane-tag {
+	font-size: 11px;
+	font-weight: 600;
+	padding: 1px 6px;
+	border-radius: 3px;
+	background: var(--vscode-editor-background);
+	border: 1px solid var(--vscode-panel-border);
+	color: var(--vscode-descriptionForeground);
+	flex: none;
+	user-select: none;
+}
+.sftp-bar {
+	display: flex;
+	gap: 5px;
+	padding: 4px 8px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-panel-background);
+	flex-wrap: nowrap;
+	align-items: center;
+	flex: none;
+	min-width: 0;
+}
+.path-input { flex: 1; min-width: 80px; padding: 3px 8px; font-family: var(--vscode-editor-font-family); font-size: 12px; }
+.sftp-table-wrap {
+	--sftp-col-name: minmax(140px, 1fr);
+	--sftp-col-size: 86px;
+	--sftp-col-mode: 74px;
+	--sftp-col-mtime: 154px;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	display: flex;
+	flex-direction: column;
+}
+.local-fs-wrap {
+	--local-col-name: minmax(140px, 1fr);
+	--local-col-size: 86px;
+	--local-col-mtime: 154px;
+}
+.local-fs-wrap .sftp-cols,
+.local-fs-wrap .sftp-row {
+	grid-template-columns: var(--local-col-name) var(--local-col-size) var(--local-col-mtime);
+}
+.sftp-cols, .sftp-row {
+	display: grid;
+	grid-template-columns: var(--sftp-col-name) var(--sftp-col-size) var(--sftp-col-mode) var(--sftp-col-mtime);
+	min-width: 100%;
+	width: max-content;
+	align-items: center;
+	padding: 0 8px;
+}
+.sftp-cols {
+	position: sticky;
+	top: 0;
+	z-index: 3;
+	flex: none;
+	height: 24px;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-panel-background);
+	user-select: none;
+}
+.sftp-col-head {
+	position: relative;
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	height: 100%;
+	padding: 0 10px 0 4px;
+	cursor: pointer;
+}
+.sftp-col-head:hover { color: var(--vscode-foreground); }
+.sftp-col-label {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sftp-col-resizer {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 7px;
+	cursor: col-resize;
+	z-index: 2;
+}
+.sftp-col-resizer::after {
+	content: "";
+	position: absolute;
+	top: 4px;
+	bottom: 4px;
+	right: 3px;
+	width: 1px;
+	background: var(--vscode-panel-border);
+}
+.sftp-col-resizer:hover::after, .sftp-col-resizer.dragging::after {
+	top: 1px;
+	bottom: 1px;
+	right: 2px;
+	width: 2px;
+	background: var(--vscode-focusBorder);
+}
+.file-upload-icon { position: relative; }
+.sftp-list { flex: 1 0 auto; outline: none; min-width: 100%; width: max-content; }
+.sftp-list.drop-target {
+	outline: 2px dashed var(--vscode-focusBorder);
+	outline-offset: -3px;
+}
+.sftp-row {
+	font-size: 12.5px;
+	cursor: pointer;
+	user-select: none;
+	height: 25px;
+}
+.sftp-row > * {
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	padding: 0 8px 0 4px;
+}
+.sftp-row:hover { background: var(--vscode-list-hoverBackground); }
+.sftp-row.selected {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+}
+.sftp-row.drop-target {
+	outline: 1px dashed var(--vscode-focusBorder);
+	background: var(--vscode-list-hoverBackground);
+}
+.sftp-row.selected .muted { color: inherit; opacity: 0.85; }
+.sftp-name { display: flex; align-items: center; gap: 7px; min-width: 0; overflow: hidden; }
+.sftp-name-text {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.sftp-inline-input {
+	flex: 1;
+	min-width: 0;
+	height: 21px;
+	padding: 1px 5px;
+	font-size: 12.5px;
+	background: var(--vscode-input-background);
+	color: var(--vscode-input-foreground);
+	border: 1px solid var(--vscode-focusBorder);
+	border-radius: 3px;
+}

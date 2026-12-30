@@ -1,0 +1,13 @@
+node_modules/
+/dist/
+
+# 로컬 실행 데이터(메모, 암호화 볼트). 절대 커밋하지 않는다.
+/blob/
+
+.env
+.env.*
+*.log
+*.tsbuildinfo
+.tmp/
+.DS_Store
+Thumbs.db

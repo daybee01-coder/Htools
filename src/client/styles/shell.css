@@ -1,0 +1,354 @@
+/* Workbench Shell */
+.workbench-shell {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+}
+
+/* Crisp divider between browser top bar and Htools top edge */
+.workbench-shell,
+.auth-screen {
+	border-top: 1px solid var(--vscode-widget-border);
+}
+@media (display-mode: window-controls-overlay) {
+	.workbench-shell {
+		border-top: 0;
+	}
+}
+
+/* Window Controls Overlay title strip (ONLY active when PWA WCO mode is enabled) */
+.wco-titlebar {
+	display: none;
+	flex: none;
+	height: env(titlebar-area-height, 32px);
+	background: var(--vscode-titleBar-activeBackground);
+	color: var(--vscode-titleBar-activeForeground);
+	border-bottom: 0;
+	font-size: 12px;
+	font-weight: 500;
+	user-select: none;
+	-webkit-app-region: drag;
+	app-region: drag;
+}
+.wco-titlebar-inner {
+	margin-left: env(titlebar-area-x, 0px);
+	width: env(titlebar-area-width, 100%);
+	height: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 0 8px 0 10px;
+	min-width: 0;
+}
+.wco-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.wco-layout-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	flex: none;
+	-webkit-app-region: no-drag;
+	app-region: no-drag;
+}
+.wco-layout-controls .icon-btn {
+	width: 28px;
+	height: 26px;
+	-webkit-app-region: no-drag;
+	app-region: no-drag;
+}
+.wco-layout-controls .icon-btn svg {
+	width: 17px;
+	height: 17px;
+}
+@media (display-mode: window-controls-overlay) {
+	.wco-titlebar {
+		display: flex;
+	}
+	/* Draw the top divider BELOW env(titlebar-area-height) so the browser WCO overlay (⌄ ⋮ — □ ×) never clips it */
+	.workbench-body {
+		border-top: 1px solid var(--vscode-titleBar-border);
+	}
+	.statusbar-layout-controls {
+		display: none;
+	}
+	.activity-brand {
+		display: none;
+	}
+}
+
+.workbench-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	overflow: hidden;
+}
+
+/* Activity Bar */
+.activitybar {
+	width: 48px;
+	flex: 0 0 48px;
+	background: var(--vscode-activityBar-background);
+	border-right: 1px solid var(--vscode-activityBar-border);
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	align-items: center;
+	padding: 4px 0;
+	user-select: none;
+}
+.activity-top { display: flex; flex-direction: column; width: 100%; align-items: center; }
+.activity-brand {
+	width: 100%;
+	height: 38px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	margin-bottom: 4px;
+	border-bottom: 1px solid var(--vscode-activityBar-border);
+}
+.activity-items, .activity-footer { display: flex; flex-direction: column; width: 100%; }
+.activity-btn {
+	position: relative;
+	width: 48px;
+	height: 48px;
+	border: 0;
+	background: transparent;
+	color: var(--vscode-activityBar-inactiveForeground);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	padding: 0;
+}
+.activity-btn:hover, .activity-btn.active { color: var(--vscode-activityBar-foreground); }
+.activity-btn.active::before {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 0;
+	bottom: 0;
+	width: 2px;
+	background: var(--vscode-activityBar-activeBorder);
+}
+
+/* Status Bar */
+.statusbar {
+	height: 24px;
+	flex: none;
+	background: var(--vscode-statusBar-background);
+	color: var(--vscode-statusBar-foreground);
+	border-top: 1px solid var(--vscode-statusBar-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 0 10px;
+	font-size: 11.5px;
+	user-select: none;
+}
+.statusbar-left, .statusbar-right { display: flex; align-items: center; gap: 10px; }
+.statusbar-item.accent { color: var(--vscode-focusBorder); font-weight: 600; }
+.statusbar-layout-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding-left: 8px;
+	border-left: 1px solid var(--vscode-statusBar-border);
+}
+.statusbar-layout-controls .icon-btn {
+	width: 22px;
+	height: 20px;
+	padding: 0;
+	border-radius: 3px;
+}
+.statusbar-layout-controls .icon-btn svg {
+	width: 15px;
+	height: 15px;
+}
+.statusbar-db-controls {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding-left: 8px;
+	border-left: 1px solid var(--vscode-statusBar-border);
+}
+.statusbar-picker-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 20px;
+	padding: 0 7px;
+	border: 0;
+	border-radius: 3px;
+	background: transparent;
+	color: var(--vscode-statusBar-foreground);
+	font: inherit;
+	font-size: 11.5px;
+	line-height: 1;
+	cursor: pointer;
+	max-width: 260px;
+	transition: background 0.1s ease;
+}
+.statusbar-picker-btn:hover,
+.statusbar-picker-btn[aria-expanded="true"] {
+	background: var(--vscode-list-hoverBackground);
+}
+.statusbar-picker-btn.env-production {
+	background: rgba(199, 46, 15, 0.2);
+	color: var(--vscode-errorForeground);
+}
+.statusbar-picker-btn.env-production:hover {
+	background: rgba(199, 46, 15, 0.3);
+}
+.statusbar-picker-btn.env-staging {
+	background: rgba(204, 167, 0, 0.2);
+	color: var(--vscode-editorWarning-foreground);
+}
+.statusbar-picker-btn.env-staging:hover {
+	background: rgba(204, 167, 0, 0.3);
+}
+.statusbar-picker-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.statusbar-caret {
+	opacity: 0.7;
+	flex: none;
+}
+.statusbar-picker-menu {
+	position: fixed;
+	z-index: 96;
+	min-width: 180px;
+	max-width: 340px;
+	max-height: 300px;
+	overflow-y: auto;
+	background: var(--vscode-menu-background);
+	color: var(--vscode-menu-foreground);
+	border: 1px solid var(--vscode-menu-border);
+	border-radius: 6px;
+	box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+	padding: 4px;
+	font-size: 12px;
+	user-select: none;
+}
+.statusbar-picker-header {
+	padding: 4px 8px 5px;
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	color: var(--vscode-descriptionForeground);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	margin-bottom: 3px;
+}
+.statusbar-picker-item {
+	width: 100%;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 8px;
+	border-radius: 4px;
+	cursor: pointer;
+	text-align: left;
+}
+.statusbar-picker-item:hover {
+	background: var(--vscode-menu-selectionBackground);
+	color: var(--vscode-menu-selectionForeground);
+}
+.statusbar-picker-item.selected {
+	font-weight: 600;
+}
+.statusbar-picker-check {
+	width: 12px;
+	flex: 0 0 12px;
+	text-align: center;
+	font-size: 11px;
+	color: var(--vscode-focusBorder);
+}
+.statusbar-picker-item:hover .statusbar-picker-check,
+.statusbar-picker-item:hover .statusbar-picker-sub {
+	color: inherit;
+	opacity: 0.9;
+}
+.statusbar-picker-name {
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.statusbar-picker-sub {
+	flex: 0 1 auto;
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	max-width: 120px;
+}
+.db-dialect-icon {
+	width: 15px;
+	height: 15px;
+	flex: 0 0 15px;
+	object-fit: contain;
+	display: inline-block;
+}
+.statusbar-db-icon {
+	width: 13px;
+	height: 13px;
+	flex: 0 0 13px;
+}
+.db-run-icon {
+	width: 26px;
+	height: 24px;
+}
+.db-run-icon.primary-icon:not(:disabled) {
+	color: #89d185;
+}
+body.theme-light .db-run-icon.primary-icon:not(:disabled) {
+	color: #388a34;
+}
+.db-run-icon:disabled {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* Mobile-only chrome hidden on web/desktop */
+.mobile-header, .mobile-bottom-nav, .drawer-backdrop { display: none; }
+.mobile-keybar { display: none !important; }
+
+/* Module Views */
+.module-view {
+	display: none;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+}
+.module-view.active { display: flex; }
+
+/* Sidebar */
+.sidebar {
+	width: var(--sidebar-width, 264px);
+	flex: 0 0 var(--sidebar-width, 264px);
+	background: var(--vscode-sideBar-background);
+	color: var(--vscode-sideBar-foreground);
+	border-right: 0;
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	min-width: 160px;
+	user-select: none;
+}

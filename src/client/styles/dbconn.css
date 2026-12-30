@@ -1,0 +1,142 @@
+/* DBConn Results */
+.sql-textarea { padding: 12px 16px; }
+.result-tab-strip { display: flex; align-items: center; gap: 4px; }
+.result-tab-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 7px;
+	border-radius: 4px;
+	font-size: 11.5px;
+	border: 1px solid var(--vscode-widget-border);
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	cursor: pointer;
+}
+.result-tab-chip.active {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+	border-color: var(--vscode-focusBorder);
+}
+.db-result-wrap { flex: 1; overflow: auto; background: var(--vscode-panel-background); outline: none; }
+.data-table { width: max-content; min-width: 100%; border-collapse: collapse; font-family: var(--vscode-editor-font-family); font-size: 12px; }
+.data-table th, .data-table td {
+	border: 1px solid var(--vscode-panel-border);
+	padding: 4px 8px;
+	text-align: left;
+	white-space: nowrap;
+	max-width: 360px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.data-table th {
+	position: sticky;
+	top: 0;
+	background: var(--vscode-sideBar-background);
+	z-index: 1;
+	font-weight: 600;
+	cursor: pointer;
+	user-select: none;
+}
+.data-table th .col-resizer {
+	position: absolute;
+	right: 0;
+	top: 0;
+	bottom: 0;
+	width: 5px;
+	cursor: col-resize;
+}
+.data-table tbody tr:hover { background: var(--vscode-list-hoverBackground); }
+.data-table tbody tr.selected, .data-table td.selected-cell {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+}
+.data-table td.null-cell { color: var(--vscode-descriptionForeground); font-style: italic; }
+
+.db-explain-pre {
+	margin: 0;
+	padding: 12px 16px;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 12.5px;
+	line-height: 1.55;
+	white-space: pre;
+	overflow: auto;
+	color: var(--vscode-editor-foreground);
+}
+.db-explain-note {
+	margin: 0;
+	padding: 8px 16px;
+	font-size: 12px;
+	color: var(--vscode-editorWarning-foreground);
+	border-bottom: 1px solid var(--vscode-panel-border);
+}
+
+/* DB Object Detail Modal */
+.db-detail-tabs {
+	display: flex;
+	gap: 4px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	padding-bottom: 6px;
+	margin-bottom: 10px;
+	flex-wrap: wrap;
+}
+.db-detail-tab {
+	border: 1px solid transparent;
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	border-radius: 4px;
+	padding: 4px 10px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.db-detail-tab:hover { background: var(--vscode-list-hoverBackground); color: var(--vscode-foreground); }
+.db-detail-tab.active {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+	border-color: var(--vscode-focusBorder);
+}
+.db-detail-pane {
+	max-height: 360px;
+	overflow: auto;
+}
+.db-detail-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 12px;
+}
+.db-detail-table th, .db-detail-table td {
+	border: 1px solid var(--vscode-panel-border);
+	padding: 5px 8px;
+	text-align: left;
+}
+.db-detail-table th {
+	background: var(--vscode-sideBar-background);
+	font-weight: 600;
+	position: sticky;
+	top: 0;
+}
+.db-detail-ddl {
+	margin: 0;
+	padding: 10px 12px;
+	border-radius: 5px;
+	border: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-editor-background);
+	font-family: var(--vscode-editor-font-family);
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	word-break: break-word;
+	user-select: text;
+}
+.db-drop-preview {
+	max-height: 160px;
+	overflow: auto;
+	padding: 8px 10px;
+	border-radius: 4px;
+	border: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-editor-background);
+	font-family: var(--vscode-editor-font-family);
+	font-size: 11.5px;
+	white-space: pre-wrap;
+	margin: 0;
+}

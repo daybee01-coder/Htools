@@ -1,0 +1,77 @@
+/* SQL Autocomplete Popup (Ctrl+Space) */
+.sql-suggest-popup {
+	position: fixed;
+	z-index: 95;
+	min-width: 240px;
+	max-width: 440px;
+	max-height: 240px;
+	overflow-y: auto;
+	background: var(--vscode-menu-background);
+	color: var(--vscode-menu-foreground);
+	border: 1px solid var(--vscode-menu-border);
+	border-radius: 5px;
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+	padding: 3px 0;
+	font-family: var(--vscode-editor-font-family);
+	font-size: 12px;
+}
+.sql-suggest-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 4px 10px;
+	cursor: pointer;
+	user-select: none;
+	white-space: nowrap;
+}
+.sql-suggest-item:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+.sql-suggest-item.active {
+	background: var(--vscode-menu-selectionBackground);
+	color: var(--vscode-menu-selectionForeground);
+}
+.sql-suggest-badge {
+	flex: 0 0 auto;
+	min-width: 36px;
+	text-align: center;
+	font-family: var(--vscode-font-family);
+	font-size: 10px;
+	font-weight: 600;
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+}
+.sql-suggest-badge.kind-column { background: rgba(78, 201, 176, 0.2); color: #4ec9b0; }
+.sql-suggest-badge.kind-table, .sql-suggest-badge.kind-view { background: rgba(86, 156, 214, 0.2); color: #569cd6; }
+.sql-suggest-badge.kind-schema { background: rgba(220, 220, 170, 0.2); color: #cca700; }
+.sql-suggest-badge.kind-sequence { background: rgba(206, 145, 120, 0.22); color: #ce9178; }
+.sql-suggest-badge.kind-function { background: rgba(197, 134, 192, 0.22); color: #c586c0; }
+.sql-suggest-badge.kind-alias { background: rgba(156, 220, 254, 0.2); color: #4fc1ff; }
+body.theme-light .sql-suggest-badge.kind-column { color: #007060; }
+body.theme-light .sql-suggest-badge.kind-table, body.theme-light .sql-suggest-badge.kind-view { color: #005fb8; }
+body.theme-light .sql-suggest-badge.kind-schema { color: #8c6400; }
+body.theme-light .sql-suggest-badge.kind-function { color: #8b2f87; }
+body.theme-light .sql-suggest-badge.kind-alias { color: #0066a4; }
+.sql-suggest-item.active .sql-suggest-badge {
+	background: rgba(255, 255, 255, 0.22);
+	color: #ffffff;
+}
+.sql-suggest-label {
+	flex: 1 1 auto;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.sql-suggest-detail {
+	flex: 0 1 auto;
+	font-family: var(--vscode-font-family);
+	font-size: 11px;
+	color: var(--vscode-descriptionForeground);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 150px;
+}
+.sql-suggest-item.active .sql-suggest-detail {
+	color: rgba(255, 255, 255, 0.85);
+}

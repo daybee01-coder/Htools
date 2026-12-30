@@ -1,0 +1,22 @@
+/* Show terminal helper keys ONLY on mobile touch devices, never on desktop/web */
+@media (max-width: 768px) and (pointer: coarse) {
+	.mobile-keybar {
+		display: flex !important;
+		gap: 4px;
+		padding: 6px 8px;
+		overflow-x: auto;
+		background: var(--vscode-sideBar-background);
+		border-top: 1px solid var(--vscode-panel-border);
+	}
+	.mobile-keybar button {
+		border: 1px solid var(--vscode-widget-border);
+		background: var(--vscode-button-secondaryBackground);
+		color: var(--vscode-button-secondaryForeground);
+		border-radius: 4px;
+		padding: 5px 9px;
+		font-size: 12px;
+		font-family: var(--vscode-editor-font-family);
+		cursor: pointer;
+		flex: 0 0 auto;
+	}
+}

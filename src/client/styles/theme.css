@@ -1,0 +1,154 @@
+/* Workbench Theme Tokens (Dark Modern + Light Modern) */
+:root {
+	--sidebar-width: 264px;
+	--vscode-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+	--vscode-editor-font-family: Consolas, "Courier New", monospace;
+	--vscode-font-size: 13px;
+
+	--vscode-editor-background: #1f1f1f;
+	--vscode-editor-foreground: #cccccc;
+	--vscode-foreground: #cccccc;
+	--vscode-descriptionForeground: #9d9d9d;
+	--vscode-sideBar-background: #181818;
+	--vscode-sideBar-foreground: #cccccc;
+	--vscode-sideBar-border: #2b2b2b;
+	--vscode-sideBarSectionHeader-foreground: #cccccc;
+	--vscode-activityBar-background: #181818;
+	--vscode-activityBar-foreground: #d7d7d7;
+	--vscode-activityBar-inactiveForeground: #868686;
+	--vscode-activityBar-border: #2b2b2b;
+	--vscode-activityBar-activeBorder: #0078d4;
+	--vscode-titleBar-activeBackground: #181818;
+	--vscode-titleBar-activeForeground: #cccccc;
+	--vscode-titleBar-border: #2b2b2b;
+	--vscode-statusBar-background: #181818;
+	--vscode-statusBar-foreground: #cccccc;
+	--vscode-statusBar-border: #2b2b2b;
+	--vscode-panel-background: #181818;
+	--vscode-panel-border: #2b2b2b;
+	--vscode-editorGroupHeader-tabsBackground: #181818;
+	--vscode-tab-activeBackground: #1f1f1f;
+	--vscode-tab-activeForeground: #ffffff;
+	--vscode-tab-inactiveBackground: #181818;
+	--vscode-tab-inactiveForeground: #9d9d9d;
+	--vscode-tab-border: #2b2b2b;
+	--vscode-tab-activeBorderTop: #0078d4;
+	--vscode-input-background: #313131;
+	--vscode-input-border: #3c3c3c;
+	--vscode-input-foreground: #cccccc;
+	--vscode-input-placeholderForeground: #868686;
+	--vscode-focusBorder: #0078d4;
+	--vscode-widget-border: #303031;
+	--vscode-button-background: #0078d4;
+	--vscode-button-hoverBackground: #026ec1;
+	--vscode-button-foreground: #ffffff;
+	--vscode-button-secondaryBackground: #313131;
+	--vscode-button-secondaryHoverBackground: #3c3c3c;
+	--vscode-button-secondaryForeground: #cccccc;
+	--vscode-list-hoverBackground: #2a2d2e;
+	--vscode-list-activeSelectionBackground: #04395e;
+	--vscode-list-activeSelectionForeground: #ffffff;
+	--vscode-list-inactiveSelectionBackground: #37373d;
+	--vscode-menu-background: #1f1f1f;
+	--vscode-menu-foreground: #cccccc;
+	--vscode-menu-border: #454545;
+	--vscode-menu-selectionBackground: #0078d4;
+	--vscode-menu-selectionForeground: #ffffff;
+	--vscode-badge-background: #616161;
+	--vscode-badge-foreground: #f8f8f8;
+	--vscode-errorForeground: #f85149;
+	--vscode-editorWarning-foreground: #cca700;
+	--vscode-terminal-background: #1f1f1f;
+	--vscode-terminal-foreground: #cccccc;
+	--vscode-scrollbarSlider-background: rgba(121, 121, 121, 0.4);
+	--vscode-scrollbarSlider-hoverBackground: rgba(100, 100, 100, 0.7);
+	--htools-neutral-accent: #626262;
+	--htools-neutral-accent-strong: #7d7d7d;
+	--htools-neutral-drop-bg: rgba(96, 96, 96, 0.24);
+}
+
+:root.theme-light,
+body.theme-light {
+	--vscode-editor-background: #ffffff;
+	--vscode-editor-foreground: #3b3b3b;
+	--vscode-foreground: #3b3b3b;
+	--vscode-descriptionForeground: #717171;
+	--vscode-sideBar-background: #f8f8f8;
+	--vscode-sideBar-foreground: #3b3b3b;
+	--vscode-sideBar-border: #e5e5e5;
+	--vscode-sideBarSectionHeader-foreground: #3b3b3b;
+	--vscode-activityBar-background: #f8f8f8;
+	--vscode-activityBar-foreground: #1f1f1f;
+	--vscode-activityBar-inactiveForeground: #616161;
+	--vscode-activityBar-border: #e5e5e5;
+	--vscode-activityBar-activeBorder: #005fb8;
+	--vscode-titleBar-activeBackground: #f8f8f8;
+	--vscode-titleBar-activeForeground: #1e1e1e;
+	--vscode-titleBar-border: #e5e5e5;
+	--vscode-statusBar-background: #f8f8f8;
+	--vscode-statusBar-foreground: #3b3b3b;
+	--vscode-statusBar-border: #e5e5e5;
+	--vscode-panel-background: #f8f8f8;
+	--vscode-panel-border: #e5e5e5;
+	--vscode-editorGroupHeader-tabsBackground: #f8f8f8;
+	--vscode-tab-activeBackground: #ffffff;
+	--vscode-tab-activeForeground: #3b3b3b;
+	--vscode-tab-inactiveBackground: #f8f8f8;
+	--vscode-tab-inactiveForeground: #616161;
+	--vscode-tab-border: #e5e5e5;
+	--vscode-tab-activeBorderTop: #005fb8;
+	--vscode-input-background: #ffffff;
+	--vscode-input-border: #cecece;
+	--vscode-input-foreground: #3b3b3b;
+	--vscode-input-placeholderForeground: #767676;
+	--vscode-focusBorder: #005fb8;
+	--vscode-widget-border: #d4d4d4;
+	--vscode-button-background: #005fb8;
+	--vscode-button-hoverBackground: #0258a8;
+	--vscode-button-foreground: #ffffff;
+	--vscode-button-secondaryBackground: #e5e5e5;
+	--vscode-button-secondaryHoverBackground: #cccccc;
+	--vscode-button-secondaryForeground: #3b3b3b;
+	--vscode-list-hoverBackground: #f2f2f2;
+	--vscode-list-activeSelectionBackground: #e8e8e8;
+	--vscode-list-activeSelectionForeground: #000000;
+	--vscode-list-inactiveSelectionBackground: #e4e6f1;
+	--vscode-menu-background: #ffffff;
+	--vscode-menu-foreground: #3b3b3b;
+	--vscode-menu-border: #cecece;
+	--htools-neutral-accent: #787878;
+	--htools-neutral-accent-strong: #525252;
+	--htools-neutral-drop-bg: rgba(82, 82, 82, 0.16);
+	--vscode-menu-selectionBackground: #005fb8;
+	--vscode-menu-selectionForeground: #ffffff;
+	--vscode-badge-background: #e0e0e0;
+	--vscode-badge-foreground: #333333;
+	--vscode-errorForeground: #c72e0f;
+	--vscode-editorWarning-foreground: #bf8803;
+	--vscode-terminal-background: #ffffff;
+	--vscode-terminal-foreground: #3b3b3b;
+	--vscode-scrollbarSlider-background: rgba(100, 100, 100, 0.35);
+	--vscode-scrollbarSlider-hoverBackground: rgba(100, 100, 100, 0.6);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background: var(--vscode-editor-background);
+	color: var(--vscode-foreground);
+	font-family: var(--vscode-font-family);
+	font-size: var(--vscode-font-size);
+	-webkit-font-smoothing: antialiased;
+}
+
+[hidden] { display: none !important; }
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: var(--vscode-scrollbarSlider-background); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--vscode-scrollbarSlider-hoverBackground); }
+::-webkit-scrollbar-track { background: transparent; }

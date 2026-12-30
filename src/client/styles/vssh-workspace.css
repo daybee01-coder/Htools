@@ -1,0 +1,166 @@
+/* VSsh Multi-Pane Split Workbench */
+.vssh-panes-root {
+	flex: 1 1 0;
+	min-height: 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.vssh-split-container {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	overflow: hidden;
+}
+.vssh-split-container.horizontal { flex-direction: row; }
+.vssh-split-container.vertical { flex-direction: column; }
+.vssh-split-slot {
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.pane-splitter-v {
+	flex: 0 0 5px;
+	position: relative;
+	cursor: col-resize;
+	background: transparent;
+	user-select: none;
+}
+.pane-splitter-v::after {
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 2px;
+	width: 1px;
+	background: var(--vscode-panel-border);
+}
+.pane-splitter-v:hover::after, .pane-splitter-v.dragging::after {
+	left: 1px;
+	width: 3px;
+	background: var(--vscode-focusBorder);
+}
+.pane-splitter-h {
+	flex: 0 0 5px;
+	position: relative;
+	cursor: row-resize;
+	background: transparent;
+	user-select: none;
+}
+.pane-splitter-h::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 2px;
+	height: 1px;
+	background: var(--vscode-panel-border);
+}
+.pane-splitter-h:hover::after, .pane-splitter-h.dragging::after {
+	top: 1px;
+	height: 3px;
+	background: var(--vscode-focusBorder);
+}
+.vssh-pane {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	position: relative;
+	background: var(--vscode-editor-background);
+}
+.vssh-pane-tabs-bar {
+	height: 35px;
+	flex: none;
+	background: var(--vscode-editorGroupHeader-tabsBackground);
+	border-bottom: 1px solid var(--vscode-tab-border);
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+}
+.vssh-pane.focused > .vssh-pane-tabs-bar {
+	box-shadow: inset 0 -1px 0 var(--htools-neutral-accent);
+}
+.vssh-pane.broadcast-pane > .vssh-pane-body {
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--vscode-terminal-ansiGreen, #0dbc79) 45%, transparent);
+}
+.vssh-pane-body {
+	flex: 1 1 0;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	overflow: hidden;
+}
+.vssh-pane-body.file-drop-active::after {
+	content: "파일을 놓으면 업로드 후 터미널에 경로를 붙여넣습니다";
+	position: absolute;
+	inset: 6px;
+	border: 2px dashed var(--vscode-focusBorder);
+	border-radius: 6px;
+	background: color-mix(in srgb, var(--vscode-focusBorder) 14%, transparent);
+	color: var(--vscode-foreground);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	font-weight: 600;
+	pointer-events: none;
+	z-index: 20;
+}
+.vssh-drop-layer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 18;
+}
+.vssh-panes-root.tab-dragging .vssh-drop-layer {
+	pointer-events: auto;
+}
+.vssh-drop-preview {
+	position: absolute;
+	border: 1.5px solid var(--htools-neutral-accent-strong);
+	background: var(--htools-neutral-drop-bg);
+	border-radius: 4px;
+	pointer-events: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--vscode-foreground);
+	font-size: 12.5px;
+	font-weight: 600;
+	text-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+.vssh-drop-preview[data-zone="left"] { top: 4px; bottom: 4px; left: 4px; width: calc(50% - 6px); }
+.vssh-drop-preview[data-zone="right"] { top: 4px; bottom: 4px; right: 4px; width: calc(50% - 6px); }
+.vssh-drop-preview[data-zone="top"] { left: 4px; right: 4px; top: 4px; height: calc(50% - 6px); }
+.vssh-drop-preview[data-zone="bottom"] { left: 4px; right: 4px; bottom: 4px; height: calc(50% - 6px); }
+.vssh-drop-preview[data-zone="center"] { inset: 4px; }
+
+/* Remote SFTP File Editor in Main Panel */
+.vssh-file-stage {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	background: var(--vscode-editor-background);
+}
+.remote-file-bar {
+	height: 30px;
+	flex: none;
+	padding: 0 12px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	font-size: 12px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-sideBar-background);
+}

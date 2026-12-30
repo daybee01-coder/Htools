@@ -1,0 +1,11 @@
+node_modules
+blob
+tests
+dist
+htools.config.json
+.env
+.env.*
+*.log
+.DS_Store
+.git
+*.md

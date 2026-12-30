@@ -1,0 +1,101 @@
+/* Main Editor Area & Split Bottom Panel */
+.editor-area {
+	position: relative;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--vscode-editor-background);
+}
+.stage-col {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.split-workbench {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.split-top {
+	flex: 1 1 0;
+	min-height: 110px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.bottom-panel {
+	flex: 0 0 260px;
+	min-height: 100px;
+	max-height: none;
+	background: var(--vscode-panel-background);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.bottom-panel-header {
+	height: 34px;
+	flex: none;
+	padding: 0 10px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	user-select: none;
+}
+.bottom-panel-tabs {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+	overflow-x: auto;
+}
+.panel-tab {
+	font-size: 11px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	padding: 6px 2px;
+	border-bottom: 2px solid transparent;
+	color: var(--vscode-descriptionForeground);
+	white-space: nowrap;
+}
+.panel-tab.active {
+	color: var(--vscode-foreground);
+	border-bottom-color: var(--vscode-focusBorder);
+}
+
+.editor-action-bar {
+	height: 36px;
+	flex: none;
+	padding: 0 12px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	background: var(--vscode-editorGroupHeader-tabsBackground);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+.pane-title-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; font-size: 13px; }
+.pane-title-wrap strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.dirty-dot { color: var(--vscode-editorWarning-foreground); font-size: 11.5px; white-space: nowrap; }
+
+.empty-state {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 24px;
+	text-align: center;
+}
+.empty-mark { opacity: 0.72; }
+.empty-svg { opacity: 0.45; }

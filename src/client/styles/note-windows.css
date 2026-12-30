@@ -1,0 +1,262 @@
+/* VSMM Windows-style MDI Floating Memo Windows (bounded inside VSMM main editor area) */
+.vsmm-windows-layer {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	pointer-events: none;
+	z-index: 25;
+	overflow: hidden;
+}
+.vsmm-windows-stage {
+	position: relative;
+	flex: 1 1 0;
+	min-height: 0;
+	pointer-events: none;
+	overflow: hidden;
+}
+.vsmm-float-win {
+	position: absolute;
+	pointer-events: auto;
+	display: flex;
+	flex-direction: column;
+	min-width: 280px;
+	min-height: 200px;
+	background: var(--vscode-editor-background);
+	border: 1px solid var(--vscode-widget-border);
+	border-radius: 7px;
+	box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+	overflow: hidden;
+	transition: box-shadow 0.12s ease, border-color 0.12s ease;
+}
+.vsmm-float-win.focused {
+	border-color: var(--htools-neutral-accent-strong);
+	box-shadow: 0 16px 42px rgba(0, 0, 0, 0.48);
+}
+.vsmm-float-win.minimized {
+	display: none !important;
+}
+.vsmm-float-win.maximized {
+	left: 0 !important;
+	top: 0 !important;
+	right: 0 !important;
+	bottom: 0 !important;
+	width: auto !important;
+	height: auto !important;
+	border-radius: 0;
+}
+.vsmm-float-header {
+	height: 32px;
+	flex: none;
+	padding: 0 0 0 10px;
+	display: flex;
+	align-items: stretch;
+	justify-content: space-between;
+	gap: 6px;
+	background: var(--vscode-editorGroupHeader-tabsBackground);
+	border-bottom: 1px solid var(--vscode-panel-border);
+	cursor: move;
+	user-select: none;
+}
+.vsmm-float-win.focused .vsmm-float-header {
+	background: var(--vscode-titleBar-activeBackground);
+}
+.vsmm-float-title-wrap {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	flex: 1;
+	font-size: 12.5px;
+}
+.vsmm-float-title {
+	font-weight: 500;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vsmm-float-dirty {
+	color: var(--vscode-editorWarning-foreground);
+	font-size: 10px;
+	flex: none;
+}
+.vsmm-float-actions {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	flex: none;
+	padding-right: 4px;
+}
+.vsmm-float-actions .icon-btn {
+	width: 24px;
+	height: 24px;
+}
+.vsmm-float-win-controls {
+	display: inline-flex;
+	align-items: stretch;
+	flex: none;
+	border-left: 1px solid var(--vscode-panel-border);
+}
+.vsmm-win-ctrl {
+	width: 34px;
+	height: 100%;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	color: var(--vscode-foreground);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	opacity: 0.85;
+	transition: background 0.1s ease, color 0.1s ease, opacity 0.1s ease;
+}
+.vsmm-win-ctrl:hover {
+	background: var(--vscode-list-hoverBackground);
+	opacity: 1;
+}
+.vsmm-win-ctrl.close:hover {
+	background: #c42b1c;
+	color: #ffffff;
+	opacity: 1;
+}
+.vsmm-float-body {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--vscode-editor-background);
+}
+.vsmm-float-body .vsmm-blocknote-host {
+	flex: 1;
+	min-height: 0;
+}
+.vsmm-float-body .htools-bn-surface {
+	padding: 10px 14px 48px;
+}
+.vsmm-float-body .bn-editor {
+	min-height: 150px;
+	padding-inline: 32px 10px;
+	font-size: 13.5px;
+	line-height: 1.55;
+}
+.vsmm-float-textarea {
+	padding: 12px 14px;
+	font-size: 13px;
+}
+/* 8-direction Windows-style resize handles */
+.vsmm-float-resizer {
+	position: absolute;
+	z-index: 5;
+}
+.vsmm-float-win.maximized .vsmm-float-resizer { display: none; }
+.vsmm-float-resizer-n { top: 0; left: 10px; right: 10px; height: 4px; cursor: ns-resize; }
+.vsmm-float-resizer-s { bottom: 0; left: 10px; right: 10px; height: 5px; cursor: ns-resize; }
+.vsmm-float-resizer-w { left: 0; top: 10px; bottom: 10px; width: 4px; cursor: ew-resize; }
+.vsmm-float-resizer-e { right: 0; top: 10px; bottom: 10px; width: 5px; cursor: ew-resize; }
+.vsmm-float-resizer-nw { top: 0; left: 0; width: 10px; height: 10px; cursor: nwse-resize; }
+.vsmm-float-resizer-ne { top: 0; right: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+.vsmm-float-resizer-sw { bottom: 0; left: 0; width: 10px; height: 10px; cursor: nesw-resize; }
+.vsmm-float-resizer-se { bottom: 0; right: 0; width: 13px; height: 13px; cursor: nwse-resize; }
+.vsmm-float-resizer-se::after {
+	content: "";
+	position: absolute;
+	right: 3px;
+	bottom: 3px;
+	width: 7px;
+	height: 7px;
+	border-right: 1.5px solid var(--vscode-descriptionForeground);
+	border-bottom: 1.5px solid var(--vscode-descriptionForeground);
+	opacity: 0.55;
+}
+
+/* Windows-style bottom taskbar/dock inside VSMM main panel */
+.vsmm-window-dock {
+	flex: none;
+	height: 32px;
+	pointer-events: auto;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 6px;
+	padding: 0 6px;
+	background: var(--vscode-editorGroupHeader-tabsBackground);
+	border-top: 1px solid var(--vscode-panel-border);
+	user-select: none;
+}
+.vsmm-dock-items {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	flex: 1;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.vsmm-dock-items::-webkit-scrollbar { display: none; }
+.vsmm-dock-item {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	max-width: 190px;
+	padding: 0 6px 0 8px;
+	border: 1px solid var(--vscode-widget-border);
+	border-radius: 4px;
+	background: var(--vscode-tab-inactiveBackground);
+	color: var(--vscode-foreground);
+	font: inherit;
+	font-size: 11.5px;
+	cursor: pointer;
+	flex: 0 0 auto;
+	transition: background 0.1s ease, border-color 0.1s ease, opacity 0.1s ease;
+}
+.vsmm-dock-item:hover {
+	background: var(--vscode-list-hoverBackground);
+}
+.vsmm-dock-item.active {
+	background: var(--vscode-tab-activeBackground);
+	border-color: var(--htools-neutral-accent);
+	box-shadow: inset 0 -2px 0 var(--htools-neutral-accent-strong);
+}
+.vsmm-dock-item.minimized {
+	opacity: 0.68;
+	border-style: dashed;
+}
+.vsmm-dock-item.minimized:hover {
+	opacity: 1;
+}
+.vsmm-dock-label {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vsmm-dock-close {
+	border: 0;
+	background: transparent;
+	color: inherit;
+	opacity: 0.6;
+	cursor: pointer;
+	padding: 0 2px;
+	font-size: 13px;
+	line-height: 1;
+	border-radius: 3px;
+}
+.vsmm-dock-close:hover {
+	opacity: 1;
+	background: var(--vscode-list-hoverBackground);
+}
+.vsmm-dock-utils {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	flex: none;
+	padding-left: 6px;
+	border-left: 1px solid var(--vscode-panel-border);
+}
+.vsmm-dock-utils .icon-btn {
+	width: 24px;
+	height: 24px;
+}

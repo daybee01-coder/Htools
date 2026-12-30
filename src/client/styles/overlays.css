@@ -1,0 +1,40 @@
+/* Internal Modal & Context Menu */
+.modal-backdrop {
+	position: fixed;
+	inset: 0;
+	background: transparent;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+	z-index: 50;
+}
+.modal-dialog {
+	width: 100%;
+	max-width: 500px;
+	max-height: 90vh;
+	background: var(--vscode-menu-background);
+	color: var(--vscode-menu-foreground);
+	border: 1px solid var(--vscode-menu-border);
+	border-radius: 6px;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	box-shadow: 0 12px 36px rgba(0, 0, 0, 0.36);
+}
+.modal-dialog.positioned {
+	position: fixed;
+	margin: 0;
+}
+.modal-header {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--vscode-panel-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 13px;
+	cursor: move;
+	user-select: none;
+}
+.modal-header button { cursor: pointer; }
+.modal-body { padding: 14px; overflow-y: auto; }

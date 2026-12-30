@@ -1,0 +1,212 @@
+/* VSMM Exact Sidebar */
+.vsmm-sidebar-top {
+	flex: none;
+	padding: 4px 8px 6px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.vsmm-quick-actions { display: flex; flex-direction: column; gap: 2px; }
+.vsmm-quick-group { display: flex; align-items: center; gap: 4px; }
+.vsmm-quick-btn {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 29px;
+	padding: 0 8px;
+	border: 0;
+	border-radius: 5px;
+	background: transparent;
+	color: var(--vscode-sideBar-foreground);
+	font: inherit;
+	font-size: 13px;
+	cursor: pointer;
+	text-align: left;
+}
+.vsmm-quick-btn:hover { background: var(--vscode-list-hoverBackground); }
+.vsmm-quick-format-btn {
+	flex: none;
+	height: 24px;
+	padding: 0 7px;
+	border: 1px solid var(--vscode-widget-border);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	font: inherit;
+	font-size: 10.5px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.vsmm-quick-format-btn:hover {
+	background: var(--vscode-list-hoverBackground);
+	color: var(--vscode-foreground);
+	border-color: var(--vscode-focusBorder);
+}
+
+.vsmm-sections {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0 6px 6px;
+}
+.vsmm-section { display: flex; flex-direction: column; min-height: 48px; overflow: hidden; }
+.vsmm-fav-section { flex: 0 0 110px; }
+.vsmm-notes-section { flex: 1 1 0; }
+.section-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+
+.db-sidebar-sections {
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	padding: 0 6px 6px;
+}
+.db-conn-section { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+.db-history-section { flex: 0 0 160px; min-height: 28px; display: flex; flex-direction: column; }
+.db-history-section.collapsed { flex: 0 0 28px; }
+.db-history-section.collapsed .section-scroll { display: none; }
+
+/* Horizontal Splitter (between Favorites/Notes and Editor/Bottom Panel) */
+.h-splitter {
+	flex: 0 0 5px;
+	position: relative;
+	cursor: row-resize;
+	background: transparent;
+	user-select: none;
+}
+.h-splitter::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 2px;
+	height: 1px;
+	background: var(--vscode-panel-border);
+}
+.h-splitter:hover::after, .h-splitter.dragging::after {
+	top: 1px;
+	height: 3px;
+	background: var(--vscode-focusBorder);
+}
+
+.section-header-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 5px 6px 3px;
+	flex: none;
+}
+.section-divider {
+	height: 1px;
+	background: var(--vscode-sideBar-border);
+	margin: 4px 2px;
+	flex: none;
+}
+.tree-section-label {
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0.03em;
+	color: var(--vscode-descriptionForeground);
+}
+.select-subtle {
+	border: 0;
+	background: transparent;
+	color: var(--vscode-descriptionForeground);
+	font-size: 11px;
+	padding: 2px 4px;
+	cursor: pointer;
+}
+.select-subtle:hover { color: var(--vscode-foreground); }
+.select-compact { padding: 3px 6px; font-size: 12px; }
+
+.tree-list { display: flex; flex-direction: column; gap: 1px; }
+.tree-row {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 0 6px;
+	height: 26px;
+	min-height: 26px;
+	border-radius: 4px;
+	cursor: pointer;
+	font-size: 13px;
+}
+.tree-row:hover { background: var(--vscode-list-hoverBackground); }
+.tree-row.active {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+}
+.tree-row.selected {
+	background: var(--vscode-list-activeSelectionBackground);
+	color: var(--vscode-list-activeSelectionForeground);
+	box-shadow: inset 2px 0 0 var(--vscode-focusBorder);
+}
+.tree-row.selected .tree-sub { color: inherit; opacity: 0.85; }
+.tree-row.cut { opacity: 0.55; }
+.tree-row.dragging {
+	opacity: 0.45;
+}
+.tree-row.drop-before { box-shadow: inset 0 2px 0 var(--vscode-focusBorder); }
+.tree-row.drop-after { box-shadow: inset 0 -2px 0 var(--vscode-focusBorder); }
+.tree-row.drop-target, .drop-root-zone.drop-target, #vssh-tree.drop-target, #view-vssh .sidebar-title-bar.drop-target, #db-profiles.drop-target, .db-conn-section .section-header-row.drop-target {
+	outline: 1px dashed var(--vscode-focusBorder);
+	background: var(--vscode-list-hoverBackground);
+}
+.tree-row .tree-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; opacity: 0.85; }
+.tree-row .tree-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tree-row .tree-sub { font-size: 11px; color: var(--vscode-descriptionForeground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 96px; }
+.tree-row.active .tree-sub { color: inherit; opacity: 0.8; }
+.tree-row .row-inline-actions { display: inline-flex; align-items: center; gap: 1px; flex: none; }
+.tree-row .tree-action-btn {
+	opacity: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	border-radius: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+.tree-row .tree-action-btn.pinned { opacity: 0.9; color: var(--vscode-editorWarning-foreground); }
+.tree-row:hover .tree-action-btn, .tree-row.active .tree-action-btn { opacity: 0.85; }
+.tree-row .tree-action-btn:hover { background: var(--vscode-list-hoverBackground); opacity: 1; }
+
+/* Inline tree rename/create form (matching VSMM) */
+.tree-inline-form {
+	flex: none;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 2px 6px;
+}
+.tree-inline-form input {
+	flex: 1;
+	min-width: 0;
+	height: 24px;
+	padding: 2px 6px;
+	font-size: 12.5px;
+}
+
+.format-badge {
+	display: inline-flex;
+	align-items: center;
+	padding: 1px 5px;
+	border-radius: 3px;
+	font-size: 10px;
+	font-weight: 600;
+	background: var(--vscode-badge-background);
+	color: var(--vscode-badge-foreground);
+	flex: none;
+}
+.format-badge.prod { background: var(--vscode-errorForeground); color: #ffffff; }
+.format-badge.staging { background: var(--vscode-editorWarning-foreground); color: #181818; }
+.format-badge.connected { background: #16a34a; color: #ffffff; }
