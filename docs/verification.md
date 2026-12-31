@@ -1,6 +1,6 @@
 # Htools 검증 경로
 
-상위 에이전트가 변경 범위와 아래 명령을 골라 `test-runner`에게 전달한다. 여러 범위가 겹치면 필요한 명령을 모아 한 번에 맡긴다. 패키지 설치는 상위 에이전트가 맡는다.
+상위 에이전트가 변경 범위와 아래 명령을 골라 `test-runner`에게 전달한다. 여러 범위가 겹치면 필요한 명령을 모아 한 번에 맡긴다. 패키지 설치와 문서만 수정했을 때의 검증은 상위 에이전트가 직접 한다.
 
 운영 배포까지 바로 진행하는 작업은 [배포 절차](deployment.md)에 따라 Git 트리 ID를 먼저 기록하고, 아래 배포 전 검증 행의 명령을 한 번 실행한다. 같은 트리에서 배포 전 검증을 이미 통과했다면 그 결과를 재사용한다.
 
@@ -8,6 +8,10 @@
 | --- | --- |
 | 문서만 수정 | `git diff --check` 및 변경한 링크·파일 경로 확인 |
 | SQL 자동완성 | `node --test tests/client/sql-suggestions.test.mjs` |
+| DB 연결 트리 | `node --test tests/browser/dbconn-tree.browser.mjs` (Chrome 필요) |
+| 메모 창 | `node --test tests/browser/vsmm-floating-windows.browser.mjs` (Chrome 필요) |
+| 메모 탭·분할 화면 | `node --test tests/browser/vsmm-workspace.browser.mjs` (Chrome 필요) |
+| 로그인·세션 만료·연결 상태 복원 | `node --test tests/browser/auth-session.browser.mjs` (Chrome 필요) |
 | 터미널 패널 배치 | `node --test tests/client/pane-layout.test.mjs` |
 | 터미널 한글 입력 | `node --test tests/client/terminal-ime.test.mjs`, `npm run test:ime` |
 | 화면 번들·정적 자산·PWA | 아래 서버 API 검증 |

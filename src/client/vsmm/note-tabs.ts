@@ -2,8 +2,8 @@ import { api } from '../core/api.ts';
 import { qs, qsa } from '../core/dom.ts';
 import { state } from '../core/state.ts';
 import { normalizeLines } from '../core/text.ts';
+import { isLightThemeActive } from '../core/theme.ts';
 import { activeTab } from '../layout/navigation.ts';
-import { isLightThemeActive } from '../layout/theme.ts';
 import { showContextMenu } from '../ui/context-menu.ts';
 import { SVG_ICONS } from '../ui/icons.ts';
 import { openConfirmModal, openModal } from '../ui/modal.ts';
@@ -113,6 +113,7 @@ function createVsmmTabEditor(note: any) {
 		tabId: `vsmm-tab-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
 		note,
 		dirty: false,
+		editCount: 0,
 		closed: false,
 		autoSaveTimer: null as any,
 		savingPromise: null as any,
@@ -124,6 +125,7 @@ function createVsmmTabEditor(note: any) {
 	};
 
 	const scheduleAutoSave = () => {
+		tab.editCount += 1;
 		setVsmmTabDirty(tab, true);
 		clearTimeout(tab.autoSaveTimer);
 		tab.autoSaveTimer = setTimeout(() => { void saveVsmmTab(tab, true); }, 600);
@@ -189,10 +191,27 @@ function createVsmmTabEditor(note: any) {
 
 export async function saveVsmmTab(tab: any, silent = false) {
 	if (!tab || tab.closed) return;
+	const task = saveVsmmTabInOrder(tab, tab.savingPromise, silent);
+	tab.savingPromise = task;
+	try {
+		await task;
+	} finally {
+		if (tab.savingPromise === task) tab.savingPromise = null;
+	}
+}
+
+/** 앞선 저장이 끝난 뒤에 저장한다. 요청이 겹치면 이전 내용이 새 내용을 덮어쓸 수 있다. */
+async function saveVsmmTabInOrder(tab: any, previous: Promise<any> | null, silent: boolean) {
+	const previousSaved = previous ? await previous.then(() => true, () => false) : false;
+	if (tab.closed) return;
 	clearTimeout(tab.autoSaveTimer);
 	tab.autoSaveTimer = null;
 	const note = tab.note;
 	if (!note) return;
+	if (previousSaved && !tab.dirty) {
+		if (!silent) toast('서버 Blob에 저장했습니다.');
+		return;
+	}
 
 	let payload;
 	let savedRawContent = note.content;
@@ -207,21 +226,15 @@ export async function saveVsmmTab(tab: any, silent = false) {
 		payload = { id: note.id, markdown: md, force: true };
 	}
 
-	const task = api('/api/vsmm/note', { method: 'PUT', body: payload }).then(saved => {
-		if (tab.closed) return;
-		tab.note = { ...tab.note, rev: saved.rev, mtimeMs: saved.mtimeMs, content: savedRawContent };
-		setVsmmTabDirty(tab, false);
-		state.vsmm.ignoredRevs.delete(note.id);
-		if (state.vsmm.activeTabId === tab.tabId) state.vsmm.activeNote = tab.note;
-		syncVsmmFloatingWindowAfterExternalSave(note.id, saved.rev, saved.mtimeMs, savedRawContent);
-		if (!silent) toast('서버 Blob에 저장했습니다.');
-	});
-	tab.savingPromise = task;
-	try {
-		await task;
-	} finally {
-		if (tab.savingPromise === task) tab.savingPromise = null;
-	}
+	const { editCount } = tab;
+	const saved = await api('/api/vsmm/note', { method: 'PUT', body: payload });
+	if (tab.closed) return;
+	tab.note = { ...tab.note, rev: saved.rev, mtimeMs: saved.mtimeMs, content: savedRawContent };
+	setVsmmTabDirty(tab, tab.editCount !== editCount);
+	state.vsmm.ignoredRevs.delete(note.id);
+	if (state.vsmm.activeTabId === tab.tabId) state.vsmm.activeNote = tab.note;
+	syncVsmmFloatingWindowAfterExternalSave(note.id, saved.rev, saved.mtimeMs, savedRawContent);
+	if (!silent) toast('서버 Blob에 저장했습니다.');
 }
 
 async function saveCurrentVsmmNote(silent = false) {
@@ -229,14 +242,21 @@ async function saveCurrentVsmmNote(silent = false) {
 	if (tab) await saveVsmmTab(tab, silent);
 }
 
+/** 이 호출로 탭을 닫았으면 true를 돌려준다. 저장에 실패하면 내용을 잃지 않도록 탭을 남긴다. */
 export async function closeVsmmTab(tabId: string, { skipSave = false } = {}) {
 	const tab = getVsmmTabById(tabId);
-	if (!tab || tab.closed) return;
+	if (!tab || tab.closed) return false;
 	clearTimeout(tab.autoSaveTimer);
 	tab.autoSaveTimer = null;
 	if (!skipSave) {
-		if (tab.savingPromise) await tab.savingPromise.catch((): undefined => undefined);
-		if (tab.dirty) await saveVsmmTab(tab, true).catch((): undefined => undefined);
+		try {
+			await tab.savingPromise?.catch((): undefined => undefined);
+			while (tab.dirty && !tab.closed) await saveVsmmTab(tab, true);
+		} catch (err) {
+			if (!tab.closed) toast(`“${tab.note.name}” 메모를 저장하지 못해 닫지 않았습니다. ${err.message}`);
+			return false;
+		}
+		if (tab.closed) return false;
 	}
 	tab.closed = true;
 	try { tab.bn?.destroy(); } catch { /* ignore */ }
@@ -249,6 +269,7 @@ export async function closeVsmmTab(tabId: string, { skipSave = false } = {}) {
 	state.vsmm.activeTabId = res.nextActiveTabId;
 	renderVsmmWorkspace();
 	syncVsmmActiveNoteRef();
+	return true;
 }
 
 export function closeAllVsmmTabs() {
@@ -349,9 +370,7 @@ export async function openVsmmNote(id: string, { targetPaneId = null, splitPosit
 export async function openVsmmNoteInSplit(id: string, position = 'right') {
 	// If currently floating, dock it into the requested split pane!
 	const existingWin = state.vsmm.floatingWindows.find(w => w.note.id === id);
-	if (existingWin) {
-		await closeVsmmFloatingWindow(existingWin);
-	}
+	if (existingWin && !await closeVsmmFloatingWindow(existingWin)) return;
 	await openVsmmNote(id, { splitPosition: position });
 }
 
@@ -398,6 +417,7 @@ export async function reloadVsmmNote(id: string) {
 					floatWin.note = fresh;
 					setVsmmFloatingDirty(floatWin, false);
 					if (floatWin.titleEl) floatWin.titleEl.textContent = fresh.name;
+					floatWin.el.setAttribute('aria-label', `${fresh.name} 메모 창`);
 					if (floatWin.badgeEl) floatWin.badgeEl.textContent = fresh.format === 'text' ? 'TXT' : 'MD';
 					if (fresh.format === 'text') {
 						if (floatWin.textarea) floatWin.textarea.value = fresh.content;

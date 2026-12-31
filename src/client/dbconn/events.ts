@@ -36,7 +36,8 @@ import {
 	disconnectDbProfile,
 	loadDbProfiles,
 	moveDbTreeItem,
-	renderDbProfiles
+	renderDbProfiles,
+	visibleSelectedObjects
 } from './tree.ts';
 import { openDbUrlModal } from './url-modal.ts';
 import { showContextMenu } from '../ui/context-menu.ts';
@@ -81,7 +82,7 @@ export function wireDbconnEvents() {
 			renderDbProfiles();
 		} else if (e.key === 'Delete' && state.dbconn.selectedObjects.size) {
 			e.preventDefault();
-			const selected = [...state.dbconn.selectedObjects.values()];
+			const selected = visibleSelectedObjects();
 			const profile = state.dbconn.profiles.find(p => p.id === selected[0]?.profileId);
 			if (profile) void dropDbObjectsWithConfirm(profile, selected);
 		}

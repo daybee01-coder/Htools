@@ -91,6 +91,7 @@ export const state = {
 		selectedFolder: '',
 		activeProfileId: null as string | null,
 		connectedProfileIds: new Set() as Set<string>,
+		sessionRestored: false,
 		maxRows: Number(localStorage.getItem('htools.db.maxRows')) || 1000,
 		collapsedFolders: new Set(loadLocalJson('htools.db.collapsedFolders', [])) as Set<string>,
 		draggingTreeItem: null as any,

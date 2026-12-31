@@ -2,8 +2,7 @@ import { state } from '../core/state.ts';
 import { syncDbConnectionSelector } from './statusbar.ts';
 import { connectDbProfile, renderDbProfiles } from './tree.ts';
 
-export const DB_SESSION_STORAGE_KEY = 'htools.db.sessionState';
-export let dbSessionRestored = false;
+const DB_SESSION_STORAGE_KEY = 'htools.db.sessionState';
 let pendingLocalDbRestoreIds: any[] = [];
 
 export function persistDbConnectionState() {
@@ -33,8 +32,8 @@ export async function restorePendingLocalDbConnections() {
 }
 
 export async function restoreDbSessionConnections() {
-	if (dbSessionRestored) return;
-	dbSessionRestored = true;
+	if (state.dbconn.sessionRestored) return;
+	state.dbconn.sessionRestored = true;
 	let saved = null;
 	try {
 		const raw = sessionStorage.getItem(DB_SESSION_STORAGE_KEY);
@@ -59,9 +58,4 @@ export async function restoreDbSessionConnections() {
 		renderDbProfiles();
 	}
 	persistDbConnectionState();
-}
-
-export function setDbSessionRestored(value: any) {
-	dbSessionRestored = value;
-	return value;
 }

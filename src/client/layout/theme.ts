@@ -2,10 +2,6 @@ import { params } from '../core/env.ts';
 import { syncTerminalThemes } from '../vssh/terminal-theme.ts';
 
 // ── Theme & Light/Dark SSH Terminal Synchronization ───────────────────────
-export function isLightThemeActive() {
-	return document.documentElement.classList.contains('theme-light') || document.body.classList.contains('theme-light');
-}
-
 export function applyTheme(mode: string) {
 	const light = mode === 'light';
 	document.documentElement.classList.toggle('theme-light', light);

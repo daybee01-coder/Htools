@@ -1,6 +1,6 @@
 import { qs } from '../core/dom.ts';
 import { state } from '../core/state.ts';
-import { isLightThemeActive } from '../layout/theme.ts';
+import { isLightThemeActive } from '../core/theme.ts';
 
 export const terminalPrefs = {
 	fontFamily: 'Consolas, "Courier New", monospace',

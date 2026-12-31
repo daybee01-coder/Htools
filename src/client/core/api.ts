@@ -1,5 +1,9 @@
-import { showAuthScreen } from '../auth/auth.ts';
-import { state } from './state.ts';
+let unauthorizedHandler: () => void;
+
+/** 로그인 세션이 만료되어 API가 401을 돌려줄 때 할 일을 등록한다. */
+export function setUnauthorizedHandler(handler: () => void) {
+	unauthorizedHandler = handler;
+}
 
 // ── API Helper ────────────────────────────────────────────────────────────
 export async function api(path: string, options: Record<string, any> = {}) {
@@ -16,7 +20,7 @@ export async function api(path: string, options: Record<string, any> = {}) {
 	const data = contentType.includes('application/json') ? await res.json() : await res.text();
 	if (!res.ok) {
 		if (res.status === 401 && !path.startsWith('/api/auth/')) {
-			showAuthScreen(state.auth.initialized);
+			unauthorizedHandler();
 		}
 		const err: any = new Error(typeof data === 'object' && data?.error ? data.error : `요청 실패 (${res.status})`);
 		err.status = res.status;

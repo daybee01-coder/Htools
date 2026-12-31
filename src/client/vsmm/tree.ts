@@ -102,7 +102,7 @@ export async function flushActiveVsmmBeforeRename(targetId: string) {
 		if (floatWin.savingPromise) {
 			await floatWin.savingPromise.catch((): undefined => undefined);
 		}
-		if (floatWin.dirty) {
+		while (floatWin.dirty && !floatWin.closed) {
 			await saveVsmmFloatingWindow(floatWin, true);
 		}
 	}
@@ -113,7 +113,7 @@ export async function flushActiveVsmmBeforeRename(targetId: string) {
 		if (tab.savingPromise) {
 			await tab.savingPromise.catch((): undefined => undefined);
 		}
-		if (tab.dirty) {
+		while (tab.dirty && !tab.closed) {
 			await saveVsmmTab(tab, true);
 		}
 	}

@@ -42,6 +42,8 @@ export function showAuthScreen(initialized: boolean) {
 }
 
 export async function enterApp() {
+	// 들어왔다면 암호는 이미 설정된 상태다. 세션이 만료되면 이 값으로 로그인 화면을 고른다.
+	state.auth.initialized = true;
 	state.auth.unlocked = true;
 	qs('#auth-screen').hidden = true;
 	qs('#app-shell').hidden = false;

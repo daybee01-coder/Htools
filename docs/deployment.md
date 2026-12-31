@@ -1,6 +1,6 @@
 # Htools 배포
 
-- 저장소는 [daybee01-coder/Htools](https://github.com/daybee01-coder/Htools)다. Git 푸시와 운영 배포는 별도다.
+- 저장소는 [daybee01-coder/Htools](https://github.com/daybee01-coder/Htools)다. Git 푸시와 운영 배포는 별도다. 배포를 요청받으면 운영 배포, 커밋, 푸시 순서로 진행한다.
 - 운영 위치는 `/app/Htools`, 포트는 3030, 데이터 디렉터리는 `/data/htools`다. 운영 설정은 `docker-compose.yml`과 `.env.production`을 사용한다.
 - 저장소의 `docker-compose.yml`도 운영과 같은 컨테이너 이름, 포트, 데이터 경로를 사용한다. 로컬 테스트에서는 실행하지 않는다.
 
@@ -18,12 +18,27 @@ bash scripts/release.sh --snapshot
 `htools-release`는 Claude(`.claude/agents/`)와 Codex(`.codex/agents/`)에 모두 있다. 에이전트는 운영 호스트의 저장소 루트에서 아래 명령 중 하나만 실행한다. 로컬 `main`과 비어 있는 Git 스테이징 영역이 필요하다.
 
 ```bash
-# 변경을 커밋하고 배포
+# 변경을 배포한 뒤 커밋하고 푸시
 bash scripts/release.sh --verified-tree '<검증한 트리 ID>' '<커밋 메시지>' -- '<경로1>' '<경로2>'
-# 이미 커밋한 현재 HEAD를 배포
+# 이미 커밋한 현재 HEAD를 배포한 뒤 푸시
 bash scripts/release.sh --verified-tree '<검증한 트리 ID>'
 ```
 
-지정하지 않은 변경이나 미추적 파일이 있으면 `stage=worktree`로 중단한다. 스테이징한 트리를 검증 당시의 ID와 대조한 뒤 커밋하고, 푸시 직전에 실제 커밋의 트리를 다시 대조한다. 트리가 다르면 `stage=verified-tree`로 중단한다. 확인을 통과한 커밋은 `origin/main`에 푸시한다. 해당 커밋으로 GHCR 이미지를 빌드하고 푸시한 뒤, 운영 Compose에서 이미지를 받아 기동한다. 실행 이미지와 `http://127.0.0.1:3030/api/health`를 확인한다.
+지정하지 않은 변경이나 미추적 파일이 있으면 `stage=worktree`로 중단한다. 배포 전에 `git push --dry-run`으로 푸시할 수 있는지 확인하고, 스테이징한 트리를 검증 당시의 ID와 대조한다. 트리가 다르면 `stage=verified-tree`로 중단한다.
 
-결과는 `OK commit=<SHA> image=<이미지 ID>` 또는 `FAIL stage=<단계> code=<종료 코드> commit=<SHA 또는 -> log=<로그 경로>` 한 줄이다. 실패하면 상위 에이전트가 로그에서 원인을 확인한다. 커밋 후 외부 문제로 실패했다면 그 커밋이 현재 HEAD인지 확인하고, 기존 트리 ID로 `--verified-tree`만 전달해 재시도한다. 배포 대상 파일을 수정했다면 새 트리를 검증하고 커밋한다.
+확인을 통과한 트리로 GHCR 이미지를 빌드하고 `latest`와 `tree-<트리 ID>` 태그로 푸시한 뒤, 운영 Compose에서 이미지를 받아 기동한다. 실행 이미지와 `http://127.0.0.1:3030/api/health`를 확인한 다음에만 커밋하고, 커밋의 트리를 다시 대조한 뒤 `origin/main`에 푸시한다. 배포로 VSsh 연결이 끊겨도 스크립트는 별도 세션에서 끝까지 진행한다. 결과를 받지 못했으면 `git status -sb`와 `git log -1`로 커밋과 푸시 여부를 확인한다.
+
+결과는 `OK commit=<SHA> image=<이미지 ID>` 또는 `FAIL stage=<단계> code=<종료 코드> commit=<SHA 또는 -> log=<로그 경로>` 한 줄이다. 실패하면 상위 에이전트가 로그에서 원인을 확인한다. `commit=-`이면 커밋 전에 실패한 것이며 변경은 작업 폴더에 남고 스테이징은 해제된다. 외부 문제였다면 같은 명령으로 재시도한다. `compose-up` 이후 단계에서 실패했다면 운영에는 이미 새 이미지가 떠 있을 수 있으므로 운영 상태부터 확인한다. 커밋 후 푸시만 실패했다면 그 커밋이 현재 HEAD인지 확인하고, 기존 트리 ID로 `--verified-tree`만 전달해 재시도한다. 배포 대상 파일을 수정했다면 새 트리를 검증하고 커밋한다.
+
+## 이전 이미지로 되돌리기
+
+사용자가 롤백을 요청했을 때만 실행한다. 되돌릴 커밋의 트리 ID는 `git rev-parse '<커밋>^{tree}'`로 확인한다. `tree-` 태그가 없는 이전 이미지는 로컬의 `rollback-*` 태그를 사용한다.
+
+```bash
+image=ghcr.io/daybee01-coder/htools
+docker pull "$image:tree-<트리 ID>"   # rollback-* 태그는 로컬에만 있으므로 생략
+docker tag "$image:tree-<트리 ID>" "$image:latest"
+cd /app/Htools && docker compose up -d --no-build --pull never --wait htools
+```
+
+GHCR의 `latest`는 바뀌지 않으므로, 다음 배포 전에 운영에서 `docker compose pull`을 실행하면 롤백이 풀린다.

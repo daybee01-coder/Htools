@@ -1,13 +1,17 @@
 import { enterApp, showAuthScreen } from '../auth/auth.ts';
-import { api } from '../core/api.ts';
+import { api, setUnauthorizedHandler } from '../core/api.ts';
 import { qs, qsa } from '../core/dom.ts';
 import { state } from '../core/state.ts';
-import { renderActiveResultTab } from '../dbconn/results.ts';
+import { isLightThemeActive } from '../core/theme.ts';
+import { closeSqlAutocomplete } from '../dbconn/autocomplete.ts';
+import { renderActiveResultTab, setDbResultsVisible } from '../dbconn/results.ts';
 import { getActiveSqlTab } from '../dbconn/sql-tabs.ts';
-import { closeDrawer, toggleDrawer } from './drawer.ts';
-import { activeTab, switchTab, toggleBottomPanel, toggleSidebar } from './navigation.ts';
+import { closeStatusbarPickerMenu } from '../dbconn/statusbar.ts';
+import { closeDrawer } from './drawer.ts';
+import { activeTab, setTabSwitchHandlers, switchTab, syncLayoutControls } from './navigation.ts';
 import { attachHorizontalSplitter, initSidebarSplitters } from './splitters.ts';
-import { applyTheme, isLightThemeActive } from './theme.ts';
+import { applyTheme } from './theme.ts';
+import { loadSettingsInfo } from '../settings/settings.ts';
 import {
 	beginLocalFsInlineRename,
 	deleteLocalFsEntries,
@@ -28,10 +32,12 @@ import {
 	loadSftpDir,
 	openRemoteFileInMainPanel,
 	parentPosixPath,
-	renderSftpEntries
+	renderSftpEntries,
+	setSftpPanelVisible
 } from '../sftp/remote-explorer.ts';
 import { hideContextMenu } from '../ui/context-menu.ts';
 import { applyModalPosition, closeModal, initModalDragging } from '../ui/modal.ts';
+import { toast } from '../ui/toast.ts';
 import { clampVsmmFloatingWindows } from '../vsmm/floating-windows.ts';
 import { checkVsmmExternalChangesOnFocus, deleteVsmmNote } from '../vsmm/note-tabs.ts';
 import { openRemindedVsmmNote, refreshVsmmReminders, vsmmReminderChannel } from '../vsmm/reminders.ts';
@@ -47,7 +53,54 @@ import { VSSH_SESSION_STORAGE_KEY } from '../vssh/session-state.ts';
 import { connectSshSession, fitActiveSshTerminal } from '../vssh/terminal.ts';
 import { renderVsshWorkspace } from '../vssh/workspace.ts';
 
+function toggleDrawer() {
+	const sidebar = qs(`.sidebar[data-drawer="${activeTab}"]`);
+	if (!sidebar) return;
+	const open = !sidebar.classList.contains('drawer-open');
+	closeDrawer();
+	if (open) {
+		sidebar.classList.add('drawer-open');
+		const backdrop = qs('#drawer-backdrop');
+		backdrop.hidden = false;
+		backdrop.classList.add('open');
+	}
+}
+
+function toggleSidebar() {
+	if (activeTab === 'settings') return;
+	if (window.innerWidth <= 768) {
+		toggleDrawer();
+		return;
+	}
+	state.layout.sidebarVisible = !state.layout.sidebarVisible;
+	syncLayoutControls();
+	fitActiveSshTerminal();
+}
+
+function toggleBottomPanel() {
+	if (activeTab === 'vssh') {
+		if (!state.vssh.tabs.length) {
+			toast('먼저 SSH 세션에 연결하세요.');
+			return;
+		}
+		setSftpPanelVisible(!state.vssh.sftpVisible);
+	} else if (activeTab === 'dbconn') {
+		setDbResultsVisible(!state.dbconn.resultsVisible);
+	}
+}
+
 export function wireShellEvents() {
+	// 부팅과 첫 API 호출 전에 등록해야 한다.
+	setUnauthorizedHandler(() => showAuthScreen(state.auth.initialized));
+	setTabSwitchHandlers({
+		leaveDbconn() {
+			closeSqlAutocomplete();
+			closeStatusbarPickerMenu();
+		},
+		enterVssh: fitActiveSshTerminal,
+		enterSettings: () => void loadSettingsInfo()
+	});
+
 	// Suppress browser right-click menu outside text inputs; each pane supplies its own internal menu
 	document.addEventListener('contextmenu', e => {
 		const target = e.target instanceof Element ? e.target : null;

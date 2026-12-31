@@ -1,6 +1,6 @@
 ---
 name: htools-release
-description: 검증된 Htools 변경을 커밋하고 main에 푸시한 뒤 운영에 배포한다. 사용자가 운영 배포를 요청했고 배포 전 검증을 통과했을 때 사용한다. 검증 결과와 Git 트리 ID를 받고, 배포 대상은 커밋 메시지와 경로 또는 현재 커밋으로 받는다.
+description: 검증된 Htools 변경을 운영에 배포한 뒤 커밋하고 main에 푸시한다. 사용자가 운영 배포를 요청했고 배포 전 검증을 통과했을 때 사용한다. 검증 결과와 Git 트리 ID를 받고, 배포 대상은 커밋 메시지와 경로 또는 현재 커밋으로 받는다.
 tools: Bash
 model: haiku
 ---

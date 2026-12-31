@@ -1,6 +1,5 @@
 import { api } from '../core/api.ts';
 import { state } from '../core/state.ts';
-import { DB_SESSION_STORAGE_KEY, setDbSessionRestored } from '../dbconn/session-state.ts';
 import { setSftpPanelVisible } from '../sftp/remote-explorer.ts';
 import { bridgeApi, prepareLocalBridgeSshSession } from './local-bridge.ts';
 import { addTabToPane, findPaneContainingTab, getAllPanes } from './pane-layout.ts';
@@ -14,12 +13,6 @@ export function persistVsshSessionState() {
 	try {
 		if (!state.vssh.tabs.length) {
 			sessionStorage.removeItem(VSSH_SESSION_STORAGE_KEY);
-		sessionStorage.removeItem(DB_SESSION_STORAGE_KEY);
-		state.dbconn.connectedProfileIds.clear();
-		state.dbconn.catalogs.clear();
-		state.dbconn.expandedProfiles.clear();
-		state.dbconn.activeProfileId = null;
-		setDbSessionRestored(false);
 			return;
 		}
 		const payload = {
@@ -148,12 +141,6 @@ export async function restoreVsshSessionState() {
 
 	if (!restoredTabs.length) {
 		sessionStorage.removeItem(VSSH_SESSION_STORAGE_KEY);
-		sessionStorage.removeItem(DB_SESSION_STORAGE_KEY);
-		state.dbconn.connectedProfileIds.clear();
-		state.dbconn.catalogs.clear();
-		state.dbconn.expandedProfiles.clear();
-		state.dbconn.activeProfileId = null;
-		setDbSessionRestored(false);
 		return;
 	}
 

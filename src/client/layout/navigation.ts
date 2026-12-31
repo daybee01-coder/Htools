@@ -1,15 +1,8 @@
 import { qs, qsa } from '../core/dom.ts';
 import { params } from '../core/env.ts';
 import { state } from '../core/state.ts';
-import { closeSqlAutocomplete } from '../dbconn/autocomplete.ts';
-import { setDbResultsVisible } from '../dbconn/results.ts';
-import { closeStatusbarPickerMenu } from '../dbconn/statusbar.ts';
-import { closeDrawer, toggleDrawer } from './drawer.ts';
-import { loadSettingsInfo } from '../settings/settings.ts';
-import { setSftpPanelVisible } from '../sftp/remote-explorer.ts';
+import { closeDrawer } from './drawer.ts';
 import { SVG_ICONS } from '../ui/icons.ts';
-import { toast } from '../ui/toast.ts';
-import { fitActiveSshTerminal } from '../vssh/terminal.ts';
 
 const VALID_TABS = ['vsmm', 'vssh', 'dbconn', 'settings'];
 const savedSessionTab = (() => {
@@ -44,27 +37,17 @@ export function syncLayoutControls() {
 	});
 }
 
-export function toggleSidebar() {
-	if (activeTab === 'settings') return;
-	if (window.innerWidth <= 768) {
-		toggleDrawer();
-		return;
-	}
-	state.layout.sidebarVisible = !state.layout.sidebarVisible;
-	syncLayoutControls();
-	fitActiveSshTerminal();
+/** 탭을 전환할 때 각 기능이 할 일. 기능 모듈이 이 파일을 import하므로 events.ts에서 등록한다. */
+interface TabSwitchHandlers {
+	leaveDbconn(): void;
+	enterVssh(): void;
+	enterSettings(): void;
 }
 
-export function toggleBottomPanel() {
-	if (activeTab === 'vssh') {
-		if (!state.vssh.tabs.length) {
-			toast('먼저 SSH 세션에 연결하세요.');
-			return;
-		}
-		setSftpPanelVisible(!state.vssh.sftpVisible);
-	} else if (activeTab === 'dbconn') {
-		setDbResultsVisible(!state.dbconn.resultsVisible);
-	}
+let tabSwitchHandlers: TabSwitchHandlers;
+
+export function setTabSwitchHandlers(handlers: TabSwitchHandlers) {
+	tabSwitchHandlers = handlers;
 }
 
 export function switchTab(tab: any) {
@@ -78,15 +61,14 @@ export function switchTab(tab: any) {
 	const dbStatusControls = qs('#statusbar-db-controls');
 	if (dbStatusControls) dbStatusControls.hidden = tab !== 'dbconn';
 	if (tab !== 'dbconn') {
-		closeSqlAutocomplete();
-		closeStatusbarPickerMenu();
+		tabSwitchHandlers.leaveDbconn();
 	}
 	qs('#btn-drawer-toggle').style.visibility = tab === 'settings' ? 'hidden' : 'visible';
 	syncLayoutControls();
 	if (tab === 'vssh') {
-		fitActiveSshTerminal();
+		tabSwitchHandlers.enterVssh();
 	}
 	if (tab === 'settings') {
-		void loadSettingsInfo();
+		tabSwitchHandlers.enterSettings();
 	}
 }
