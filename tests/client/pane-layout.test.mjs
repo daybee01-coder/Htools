@@ -176,3 +176,20 @@ test('mouse reporting filter keeps other modes and handles split sequences', () 
 		run('\x1b', '[31m한\x1b[?25', 'l')
 	], ['ab', '\x1b[?1049;2004h', 'ab', '\x1b[31m한\x1b[?25l']);
 });
+
+test('mouse reporting filter tracks whether the program accepts wheel events', () => {
+	const accepts = (...chunks) => {
+		const filter = createMouseReportingFilter();
+		chunks.forEach(chunk => filter(chunk));
+		return filter.acceptsWheel();
+	};
+	assert.deepEqual([
+		accepts('text'),
+		accepts('\x1b[?1000h\x1b[?1002h\x1b[?1003h\x1b[?1006h'),
+		accepts('\x1b[?1002;10', '06h'),
+		accepts('\x1b[?1000h'),
+		accepts('\x1b[?9;1006h'),
+		accepts('\x1b[?1002;1006h', '\x1b[?1002;1006l'),
+		accepts('\x1b[?1002;1006h', '\x1bc')
+	], [false, true, true, false, false, false, false]);
+});

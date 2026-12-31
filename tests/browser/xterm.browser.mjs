@@ -270,5 +270,44 @@ test('xterm.js Korean input in Chrome', async t => {
 		}).then(drag);
 		assert.deepEqual([filtered, unfiltered, disabled], ['copy me', '', 'copy me']);
 	});
+
+	await t.test('the wheel is sent to a program that requests mouse reporting, and a drag still selects text', async () => {
+		await page.evaluate(async () => {
+			const { createMouseReportingFilter, forwardWheelToProgram } = await import('/pane-layout.js');
+			const filter = createMouseReportingFilter();
+			window.writeFiltered = data => new Promise(resolve => {
+				const output = filter(data);
+				if (output) window.term.write(output, resolve);
+				else resolve();
+			});
+			forwardWheelToProgram(document.getElementById('terminal'), window.term, filter.acceptsWheel, data => window.sent.push(data));
+			await window.writeFiltered('\x1b[?1049h\x1b[2J\x1b[Hcopy me');
+		});
+		const box = await page.locator('.xterm-screen').first().boundingBox();
+		const size = await page.evaluate(() => [window.term.cols, window.term.rows]);
+		await page.mouse.move(box.x + box.width / size[0] * 4.5, box.y + box.height / size[1] * 2.5);
+		const wheel = async delta => {
+			await page.mouse.wheel(0, delta);
+			await page.waitForTimeout(100);
+			return read();
+		};
+		await read();
+		const before = await wheel(-120);
+		await page.evaluate(() => window.writeFiltered('\x1b[?1000h\x1b[?1002h\x1b[?1006h'));
+		const during = [await wheel(-120), await wheel(120), await wheel(1)];
+		await page.mouse.move(box.x + 1, box.y + 5);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2, box.y + 5, { steps: 5 });
+		await page.mouse.up();
+		const selection = await page.evaluate(() => window.term.getSelection().trim());
+		const dragInput = await read();
+		await page.evaluate(() => window.writeFiltered('\x1b[?1000l\x1b[?1002l\x1b[?1006l'));
+		const after = await wheel(-120);
+		await page.evaluate(() => { window.term.clearSelection(); return window.writeFiltered('\x1b[?1049l'); });
+		assert.match(before, /^(\x1b[[O]A)+$/);
+		assert.deepEqual(during, ['\x1b[<64;5;3M', '\x1b[<65;5;3M', '']);
+		assert.deepEqual([selection, dragInput], ['copy me', '']);
+		assert.match(after, /^(\x1b[[O]A)+$/);
+	});
 	assert.deepEqual(errors, []);
 });

@@ -90,12 +90,16 @@ test('Htools HTTP server end-to-end: auth, encrypted VSsh/DBConn CRUD, VSMM sync
 
 		const swRes = await fetch(`${base}/sw.js`);
 		assert.equal(swRes.status, 200);
+		const serviceWorkerJs = await swRes.text();
 
 		// The page must reference built files that exist. A missing file would return index.html with status 200.
 		const indexHtml = await (await fetch(`${base}/`)).text();
 		for (const [path, type] of [['/app.js', /javascript/], ['/styles.css', /css/], ['/vendor/blocknote/vsmm-blocknote.js', /javascript/], ['/vendor/blocknote/vsmm-blocknote.css', /css/]]) {
-			assert.ok(indexHtml.includes(`"${path}?v=`), path);
-			const assetRes = await fetch(`${base}${path}`);
+			const assetUrl = indexHtml.split('"').find(value => value.startsWith(`${path}?v=`));
+			assert.ok(assetUrl, path);
+			assert.match(new URL(assetUrl, base).searchParams.get('v') ?? '', /^[a-f0-9]{16}$/);
+			assert.ok(serviceWorkerJs.includes(JSON.stringify(assetUrl)), `Service worker does not cache ${assetUrl}`);
+			const assetRes = await fetch(`${base}${assetUrl}`);
 			assert.equal(assetRes.status, 200, path);
 			assert.match(assetRes.headers.get('content-type'), type, path);
 		}

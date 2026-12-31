@@ -8,6 +8,7 @@ import {
 	createMouseReportingFilter,
 	findPaneContainingTab,
 	formatTerminalPastePayload,
+	forwardWheelToProgram,
 	getAllPanes,
 	getBroadcastTargetTabIds,
 	shouldTreatAsImagePaste
@@ -195,6 +196,13 @@ function ensureTerminalInstanceForTab(tab: any) {
 		const sel = term.getSelection();
 		if (sel) void copyTextToClipboard(sel);
 	});
+	// Register before the terminal opens. Ghostty Web listens for the wheel on the same element.
+	forwardWheelToProgram(
+		container,
+		term,
+		() => !terminalPrefs.mouseReporting && Boolean(tab.mouseFilter?.acceptsWheel()),
+		data => sendInputToTerminalTab(tab, data, false)
+	);
 	const sendNewline = () => {
 		// Use bracketed paste where supported. Otherwise encode Shift+Enter as CSI u.
 		for (const target of getBroadcastTargetTabs(tab)) {
@@ -294,8 +302,12 @@ function attachSshWebSocketEvents(tab: any, ws: WebSocket) {
 		try { msg = JSON.parse(event.data); } catch { return; }
 		if (msg.type === 'output' && tab.term) {
 			// Programs such as tmux and Claude Code request mouse reporting, which stops drag selection.
+			// The filter always runs, because it also tracks whether the program wants wheel events.
 			tab.mouseFilter ??= createMouseReportingFilter();
-			const data = terminalPrefs.mouseReporting ? msg.data : tab.mouseFilter(msg.data);
+			const filtered = tab.mouseFilter(msg.data);
+			const data = terminalPrefs.mouseReporting ? msg.data : filtered;
+			// Ghostty Web throws a RangeError when it is given an empty string.
+			if (!data) return;
 			if (ghostty && !tab.opened) {
 				(tab.pendingOutput ??= []).push(data);
 			} else {
@@ -321,6 +333,7 @@ export function openSshSocketForTab(tab: any, options: Record<string, any> = {})
 	}
 	ensureTerminalInstanceForTab(tab);
 	const reconnectFlag = options.reconnect ? '&reconnect=1' : '';
+	if (options.reconnect) tab.mouseFilter = undefined;
 	if (options.reconnect && tab.term) {
 		try { tab.term.reset(); } catch { /* ignore */ }
 	}

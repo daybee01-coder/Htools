@@ -1,5 +1,6 @@
 // 화면, 서비스 워커, 블랙노트 편집기, 로컬 에이전트를 dist/에 빌드한다. 서버는 tsc가 dist/server에 만든다.
-import { cpSync, rmSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { cpSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
@@ -81,13 +82,49 @@ const appChunks = appOutput.imports
 	.filter(item => item.kind === 'import-statement' && !item.external)
 	.map(item => outputPath(item.path));
 
+// HTML과 서비스 워커가 같은 버전의 자산 URL을 사용한다.
+const htmlPath = resolve(publicDir, 'index.html');
+let html = readFileSync(htmlPath, 'utf8');
+const versionedAssets = ['/styles.css', '/app.js', '/vendor/blocknote/vsmm-blocknote.css', '/vendor/blocknote/vsmm-blocknote.js']
+	.map(path => {
+		const attributeValue = `"${path}"`;
+		if (!html.includes(attributeValue)) throw new Error(`Missing asset reference in public/index.html: ${path}`);
+		const asset = readFileSync(resolve(publicDir, '.' + path));
+		const version = createHash('sha256').update(asset).digest('hex').slice(0, 16);
+		const url = `${path}?v=${version}`;
+		html = html.replaceAll(attributeValue, `"${url}"`);
+		return url;
+	});
+writeFileSync(htmlPath, html);
+
+// HTML, 정적 파일, 서비스 워커 자체, 외부 자산을 고정하는 잠금 파일을 캐시 버전에 반영한다.
+const serviceWorker = resolve(root, 'src/client/service-worker.ts');
+const cacheVersion = createHash('sha256');
+function hashPublicDirectory(directory) {
+	for (const name of readdirSync(directory).sort()) {
+		const path = resolve(directory, name);
+		if (statSync(path).isDirectory()) {
+			hashPublicDirectory(path);
+			continue;
+		}
+		const contents = readFileSync(path);
+		cacheVersion.update(JSON.stringify([outputPath(path), contents.length])).update(contents);
+	}
+}
+hashPublicDirectory(publicDir);
+cacheVersion.update(readFileSync(serviceWorker));
+cacheVersion.update(readFileSync(resolve(root, 'package-lock.json')));
+
 await esbuild.build({
-	entryPoints: { sw: resolve(root, 'src/client/service-worker.ts') },
+	entryPoints: { sw: serviceWorker },
 	outdir: publicDir,
 	format: 'esm',
 	target: ['es2022'],
 	charset: 'utf8',
-	define: { APP_CHUNKS: JSON.stringify(appChunks) }
+	define: {
+		BUILD_CACHE_NAME: JSON.stringify(`htools-shell-${cacheVersion.digest('hex')}`),
+		APP_ASSETS: JSON.stringify([...versionedAssets, ...appChunks])
+	}
 });
 
 console.log('[htools] 화면과 에이전트를 dist/에 빌드했습니다.');

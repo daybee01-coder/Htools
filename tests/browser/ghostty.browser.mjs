@@ -16,10 +16,12 @@ test('Ghostty Web terminal input in Chrome', async t => {
 	const errors = [];
 	page.on('pageerror', error => errors.push(error.message));
 	const imeModule = await bundleClientModule('vssh/terminal-ime-ghostty.ts');
+	const layoutModule = await bundleClientModule('vssh/pane-layout.ts');
 	await page.route('http://localhost/**', route => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<div id="terminal"></div><input id="other">' });
 		if (path === '/terminal-ime-ghostty.js') return route.fulfill({ contentType: 'application/javascript', body: imeModule });
+		if (path === '/pane-layout.js') return route.fulfill({ contentType: 'application/javascript', body: layoutModule });
 		if (path !== '/ghostty.js') return route.abort();
 		return route.fulfill({ path: fileURLToPath(import.meta.resolve('ghostty-web')), contentType: 'application/javascript' });
 	});
@@ -31,6 +33,10 @@ test('Ghostty Web terminal input in Chrome', async t => {
 		const term = new Terminal({ cursorBlink: true, theme: { foreground: '#222222', background: '#ffffff' } });
 		window.sent = [];
 		term.onData(data => window.sent.push(data));
+		// Ghostty listens for the wheel on the same element, so register first as terminal.ts does.
+		const { createMouseReportingFilter, forwardWheelToProgram } = await import('/pane-layout.js');
+		window.filter = createMouseReportingFilter();
+		forwardWheelToProgram(document.getElementById('terminal'), term, window.filter.acceptsWheel, data => window.sent.push(data));
 		term.open(document.getElementById('terminal'));
 		term.loadAddon(createGhosttyImeAddon(() => window.sent.push('\n')));
 		term.focus();
@@ -131,6 +137,42 @@ test('Ghostty Web terminal input in Chrome', async t => {
 				assert.equal(await read(), '한\n글', `late=${late} reposted=${reposted}`);
 			}
 		}
+	});
+	await t.test('the wheel is sent to a program that requests mouse reporting, and a drag still selects text', async () => {
+		await page.evaluate(async () => {
+			const { filter } = window;
+			window.writeFiltered = data => new Promise(resolve => {
+				const output = filter(data);
+				if (output) window.term.write(output, resolve);
+				else resolve();
+			});
+			await window.writeFiltered('\x1b[?1049h\x1b[2J\x1b[Hcopy me');
+		});
+		const box = await page.locator('#terminal canvas').first().boundingBox();
+		const size = await page.evaluate(() => [window.term.cols, window.term.rows]);
+		await page.mouse.move(box.x + box.width / size[0] * 4.5, box.y + box.height / size[1] * 2.5);
+		const wheel = async delta => {
+			await page.mouse.wheel(0, delta);
+			await page.waitForTimeout(100);
+			return read();
+		};
+		await read();
+		const before = await wheel(-120);
+		await page.evaluate(() => window.writeFiltered('\x1b[?1000h\x1b[?1002h\x1b[?1006h'));
+		const during = [await wheel(-120), await wheel(120), await wheel(1)];
+		await page.mouse.move(box.x + 1, box.y + 5);
+		await page.mouse.down();
+		await page.mouse.move(box.x + box.width / 2, box.y + 5, { steps: 5 });
+		await page.mouse.up();
+		const selection = await page.evaluate(() => window.term.getSelection().trim());
+		const dragInput = await read();
+		await page.evaluate(() => window.writeFiltered('\x1b[?1000l\x1b[?1002l\x1b[?1006l'));
+		const after = await wheel(-120);
+		await page.evaluate(() => { window.term.clearSelection(); return window.writeFiltered('\x1b[?1049l'); });
+		assert.match(before, /^(\x1b[[O]A)+$/);
+		assert.deepEqual(during, ['\x1b[<64;5;3M', '\x1b[<65;5;3M', '']);
+		assert.deepEqual([selection, dragInput], ['copy me', '']);
+		assert.match(after, /^(\x1b[[O]A)+$/);
 	});
 	await page.evaluate(() => window.term.dispose());
 	assert.deepEqual(errors, []);

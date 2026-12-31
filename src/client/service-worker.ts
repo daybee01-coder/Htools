@@ -1,13 +1,12 @@
-/** 빌드할 때 scripts/build.mjs가 넣는다. app.js가 바로 불러오는 청크 경로이다. */
-declare const APP_CHUNKS: string[];
+/** scripts/build.mjs가 캐시 이름, HTML 자산 URL, 바로 불러오는 청크 URL을 주입한다. */
+declare const BUILD_CACHE_NAME: string;
+declare const APP_ASSETS: string[];
 
-const CACHE_NAME = 'htools-shell-v72';
+const CACHE_NAME = BUILD_CACHE_NAME;
 const APP_SHELL = [
 	'/',
 	'/index.html',
-	'/styles.css?v=42',
-	'/app.js?v=59',
-	...APP_CHUNKS,
+	...APP_ASSETS,
 	'/manifest.webmanifest',
 	'/favicon.ico',
 	'/icons/htools-logo.svg',
@@ -21,15 +20,13 @@ const APP_SHELL = [
 	'/icons/dbconn.svg',
 	'/vendor/xterm/xterm.css',
 	'/vendor/xterm/xterm.js',
-	'/vendor/xterm/addon-fit.js',
-	'/vendor/blocknote/vsmm-blocknote.css?v=3',
-	'/vendor/blocknote/vsmm-blocknote.js?v=12'
+	'/vendor/xterm/addon-fit.js'
 ];
 
 self.addEventListener('install', (event: any) => {
 	event.waitUntil(
 		caches.open(CACHE_NAME)
-			.then(cache => cache.addAll(APP_SHELL))
+			.then(cache => cache.addAll(APP_SHELL.map(url => new Request(url, { cache: 'reload' }))))
 			.then(() => (self as any).skipWaiting())
 	);
 });

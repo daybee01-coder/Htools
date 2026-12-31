@@ -43,7 +43,6 @@ export function wireSettingsEvents() {
 		terminalPrefs.mouseReporting = mouseReportingInput.checked;
 		localStorage.setItem('htools.vssh.mouseReporting', mouseReportingInput.checked ? '1' : '0');
 		for (const tab of state.vssh.tabs) {
-			tab.mouseFilter = undefined;
 			if (!terminalPrefs.mouseReporting) tab.term?.write(DISABLE_MOUSE_MODES);
 		}
 	});

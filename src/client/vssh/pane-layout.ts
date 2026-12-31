@@ -336,6 +336,8 @@ export function formatTerminalPastePayload(text: string, bracketedPasteMode = fa
 }
 
 const MOUSE_MODES = new Set(['9', '1000', '1001', '1002', '1003', '1005', '1006', '1015', '1016']);
+const WHEEL_TRACKING_MODES = new Set(['1000', '1002', '1003']);
+const MOUSE_ENCODING_MODES = new Set(['1005', '1006', '1015', '1016']);
 
 /** Turns off every mouse reporting mode and encoding that a program may have set. */
 export const DISABLE_MOUSE_MODES = `\x1b[?${[...MOUSE_MODES].join(';')}l`;
@@ -343,18 +345,62 @@ export const DISABLE_MOUSE_MODES = `\x1b[?${[...MOUSE_MODES].join(';')}l`;
 /**
  * Removes requests for mouse reporting from terminal output, so that a drag always selects text.
  * Other modes in the same sequence are kept. A sequence split across chunks is held until it is complete.
+ * `acceptsWheel` tells whether the program currently asks for wheel events in the SGR encoding.
  */
 export function createMouseReportingFilter() {
 	let pending = '';
-	return (data: any) => {
+	let tracking = false;
+	let encoding = '';
+	const filter = (data: any) => {
 		let text = pending + data;
 		pending = /\x1b(?:\[(?:\?[\d;]*)?)?$/.exec(text)?.[0] ?? '';
 		text = text.slice(0, text.length - pending.length);
-		return text.replace(/\x1b\[\?(?<modes>[\d;]*)(?<final>[hl])/g, (sequence, params, final) => {
+		return text.replace(/\x1bc|\x1b\[\?(?<modes>[\d;]*)(?<final>[hl])/g, (sequence, params, final) => {
+			if (sequence === '\x1bc') {
+				tracking = false;
+				encoding = '';
+				return sequence;
+			}
 			const modes = params.split(';');
+			for (const mode of modes) {
+				if (WHEEL_TRACKING_MODES.has(mode)) tracking = final === 'h';
+				else if (MOUSE_ENCODING_MODES.has(mode)) encoding = final === 'h' ? mode : '';
+			}
 			const kept = modes.filter((mode: string) => !MOUSE_MODES.has(mode));
 			if (kept.length === modes.length) return sequence;
 			return kept.length ? `\x1b[?${kept.join(';')}${final}` : '';
 		});
 	};
+	return Object.assign(filter, { acceptsWheel: () => tracking && encoding === '1006' });
+}
+
+/**
+ * Sends wheel movement to the program as SGR mouse reports while `isEnabled` returns true.
+ * Otherwise the terminal handles the wheel: it scrolls, or sends arrow keys on the alternate screen.
+ */
+export function forwardWheelToProgram(
+	container: HTMLElement,
+	term: { cols: number; rows: number },
+	isEnabled: () => boolean,
+	send: (data: string) => void
+) {
+	let remainder = 0;
+	container.addEventListener('wheel', event => {
+		if (!event.deltaY || event.shiftKey || event.ctrlKey || event.metaKey || !isEnabled()) return;
+		const screen = container.querySelector('.xterm-screen, canvas')?.getBoundingClientRect();
+		if (!screen?.width || !screen.height) return;
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		if (event.deltaMode === WheelEvent.DOM_DELTA_PIXEL) {
+			// A trackpad sends many small deltas. Report once per line, slowed down as in xterm.js.
+			const lines = event.deltaY / (screen.height / term.rows) * (Math.abs(event.deltaY) < 50 ? 0.3 : 1);
+			remainder = Math.sign(remainder) === -Math.sign(lines) ? lines : remainder + lines;
+			if (Math.abs(remainder) < 1) return;
+			remainder %= 1;
+		}
+		const cell = (offset: number, size: number, count: number) => Math.min(count, Math.max(1, Math.floor(offset / size * count) + 1));
+		const column = cell(event.clientX - screen.left, screen.width, term.cols);
+		const row = cell(event.clientY - screen.top, screen.height, term.rows);
+		send(`\x1b[<${event.deltaY < 0 ? 64 : 65};${column};${row}M`);
+	}, { capture: true, passive: false });
 }

@@ -8,4 +8,5 @@ htools.config.json
 *.log
 .DS_Store
 .git
+.tmp
 *.md
