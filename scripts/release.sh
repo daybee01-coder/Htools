@@ -1,77 +1,71 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# release.sh --snapshot [-- '<경로>'...]  검증 전 Git 트리 ID를 출력한다.
-# release.sh --verified-tree '<트리 ID>' ['<커밋 메시지>' -- '<경로>'...]  검증한 트리를 배포한 뒤 커밋하고 푸시한다.
-
-# 배포하면 VSsh 연결이 끊길 수 있다. 호출한 세션이 끝나도 커밋과 푸시까지 진행하도록 분리한다.
-if [[ "${1:-}" == --verified-tree && -z "${HTOOLS_RELEASE_DETACHED:-}" ]]; then
+# 한 번에 한 작업만 실행한다. 사용법은 docs/deployment.md에 있다.
+# 운영 교체로 VSsh 연결이 끊겨도 상태 확인까지 끝낸다.
+if [[ ${1:-} == --deploy && -z ${HTOOLS_RELEASE_DETACHED:-} ]]; then
   HTOOLS_RELEASE_DETACHED=1 exec setsid --fork --wait bash "${BASH_SOURCE[0]}" "$@"
 fi
 trap '' HUP PIPE
-
+cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 production=/app/Htools
 image=ghcr.io/daybee01-coder/htools:latest
 stage=arguments
-commit=-
-staged=
 log=$(mktemp "${TMPDIR:-/tmp}/htools-release.XXXXXX.log")
 exec 3>&1 >"$log" 2>&1
-trap 'code=$?; if (( code != 0 )); then
-  if [[ -n "$staged" ]]; then git -C "$root" reset --quiet || true; fi
-  printf "FAIL stage=%s code=%s commit=%s log=%s\n" "$stage" "$code" "$commit" "$log" | tee -a "$log" >&3
-else
-  rm -f -- "$log"
-fi' EXIT
 
-message=
+finish() {
+  local code=$?
+  if (( code != 0 )); then
+    printf 'FAIL stage=%s code=%s log=%s\n' "$stage" "$code" "$log" >&3
+  fi
+}
+trap finish EXIT
+
 paths=()
 others=(':(top)')
-mode=${1:-}
-case "$mode" in
-  --snapshot) shift ;;
-  --verified-tree)
-    [[ $# -ge 2 && "$2" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]
-    verified_tree=$2
-    shift 2
-    if (( $# > 0 )); then
-      [[ $# -ge 3 && -n "$1" ]]
-      message=$1
-      shift
-    fi
-    ;;
-  *) exit 1 ;;
-esac
-if (( $# > 0 )); then
+exclude=(':(top,exclude,glob)[b]lob/**' ':(top,exclude,glob)[d]ist/**' ':(top,exclude,glob)**/.env*' ':(top,exclude,glob)**/.env*/**')
+parse_paths() {
   [[ $# -ge 2 && "$1" == -- ]]
   shift
   for path in "$@"; do
-    [[ -n "$path" ]]
+    [[ -n "$path" && "$path" != /* && "/$path/" != */../* ]]
+    # "."은 저장소 루트를 뜻한다. 그 외 경로는 와일드카드 없이 처리한다.
+    [[ "$path" != . ]] || path=
     paths+=(":(top,literal)$path")
     others+=(":(top,exclude,literal)$path")
   done
-fi
-
-add_release_paths() {
-  # 첫 글자부터 glob을 써서 Git이 무시된 디렉터리를 직접 지정한 경로로 처리하지 않게 한다.
-  git add -A -- "${paths[@]}" ':(top,exclude,glob)[b]lob/**' ':(top,exclude,glob)[d]ist/**' ':(top,exclude,glob)**/.env*'
 }
 
+check_snapshot_scope() {
+  stage=index
+  git diff --cached --quiet
+  stage=worktree
+  local remaining
+  remaining=$(git --no-optional-locks status --porcelain --untracked-files=all -- "${others[@]}")
+  if [[ -n "$remaining" ]]; then
+    printf '배포 대상에 없는 변경:\n%s\n' "$remaining"
+    return 1
+  fi
+}
+
+# 실제 인덱스를 건드리지 않는다. 배포한 트리 객체는 이후 --release 비교에 사용한다.
 snapshot_tree() (
   if (( ${#paths[@]} == 0 )); then
     git rev-parse 'HEAD^{tree}'
     return
   fi
-
   snapshot_dir=$(mktemp -d "${TMPDIR:-/tmp}/htools-release-tree.XXXXXX")
   trap 'rm -rf -- "$snapshot_dir"' EXIT
-  objects=$(git rev-parse --path-format=absolute --git-path objects)
   export GIT_INDEX_FILE="$snapshot_dir/index"
-  export GIT_OBJECT_DIRECTORY="$snapshot_dir/objects"
-  export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects${GIT_ALTERNATE_OBJECT_DIRECTORIES:+:$GIT_ALTERNATE_OBJECT_DIRECTORIES}"
-  mkdir -- "$GIT_OBJECT_DIRECTORY"
+  if [[ "$mode" == --snapshot ]]; then
+    objects=$(git rev-parse --path-format=absolute --git-path objects)
+    export GIT_OBJECT_DIRECTORY="$snapshot_dir/objects"
+    export GIT_ALTERNATE_OBJECT_DIRECTORIES="$objects${GIT_ALTERNATE_OBJECT_DIRECTORIES:+:$GIT_ALTERNATE_OBJECT_DIRECTORIES}"
+    mkdir -- "$GIT_OBJECT_DIRECTORY"
+  fi
   git read-tree HEAD
-  add_release_paths
+  git add -A -- "${paths[@]}" "${exclude[@]}"
   git write-tree
 )
 
@@ -83,85 +77,103 @@ require_verified_tree() {
   fi
 }
 
-stage=preflight
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-root=$PWD
-if [[ "$mode" == --verified-tree ]]; then
-  for command in git docker curl flock; do
-    command -v "$command"
-  done
+deploy() {
+  stage=preflight
   [[ "$(git branch --show-current)" == main ]]
-  remote=$(git remote get-url --push --all origin)
-  case "${remote%.git}" in
-    https://github.com/daybee01-coder/Htools|git@github.com:daybee01-coder/Htools|ssh://git@github.com/daybee01-coder/Htools) ;;
-    *) exit 1 ;;
-  esac
   [[ -f "$production/docker-compose.yml" ]]
-
   stage=lock
   exec 9<"$production"
   flock --nonblock 9
-fi
+  check_snapshot_scope
+  stage=verified-tree
+  local actual_tree tree_image image_id
+  actual_tree=$(snapshot_tree)
+  require_verified_tree "$actual_tree"
 
-stage=index
-git diff --cached --quiet
-# 검증한 작업 폴더와 배포할 커밋이 다르면 중단한다. 남은 파일은 로그에 적힌다.
-stage=worktree
-remaining=$(git --no-optional-locks status --porcelain --untracked-files=all -- "${others[@]}")
-if [[ -n "$remaining" ]]; then
-  printf '커밋 대상에 없는 변경:\n%s\n' "$remaining"
-  exit 1
-fi
-if [[ "$mode" == --snapshot ]]; then
-  stage=snapshot
-  snapshot_tree >&3
-  exit 0
-fi
+  stage=image-build
+  tree_image=${image%:*}:tree-$verified_tree
+  image_id=$(git archive "$verified_tree" | docker build --quiet --tag "$image" --tag "$tree_image" -)
+  stage=image-push
+  docker push "$tree_image"
+  docker push "$image"
+  stage=compose-pull
+  cd -- "$production"
+  docker compose pull htools
+  stage=compose-up
+  docker compose up -d --no-build --wait --wait-timeout 60 htools
+  stage=verify
+  [[ "$(docker inspect --format '{{.Image}}' htools)" == "$image_id" ]]
+  curl --fail --silent --max-time 10 --output /dev/null http://127.0.0.1:3030/api/health
+  printf 'OK action=deploy tree=%s image=%s\n' "$verified_tree" "$image_id" >&3
+}
 
-# 배포한 뒤 푸시가 거절되지 않도록 인증과 fast-forward 여부를 먼저 확인한다.
-stage=push-check
-git push --dry-run origin HEAD:refs/heads/main
-
-if (( ${#paths[@]} > 0 )); then
+commit_paths() {
+  stage=index
+  # 대상 경로에 기존 스테이징이 있으면 덮어쓰지 않는다.
+  git diff --cached --quiet -- "${paths[@]}" "${exclude[@]}"
   stage=git-add
-  staged=1
-  add_release_paths
-fi
-stage=verified-tree
-require_verified_tree "$(git write-tree)"
-
-stage=image-build
-# 트리 ID 태그로 운영 이미지의 소스를 찾고, 이전 이미지로 되돌릴 수 있게 한다.
-tree_image=${image%:*}:tree-$verified_tree
-image_id=$(git archive "$verified_tree" | docker build --quiet --tag "$image" --tag "$tree_image" -)
-stage=image-push
-docker push "$tree_image"
-docker push "$image"
-
-stage=compose-pull
-cd -- "$production"
-docker compose pull htools
-stage=compose-up
-docker compose up -d --no-build --wait --wait-timeout 60 htools
-stage=verify
-[[ "$(docker inspect --format '{{.Image}}' htools)" == "$image_id" ]]
-curl --fail --silent --max-time 10 --output /dev/null http://127.0.0.1:3030/api/health
-printf '배포 완료: image=%s\n' "$image_id"
-
-cd -- "$root"
-# 배포하는 동안 스테이징 영역이나 HEAD가 바뀌었으면 커밋하지 않는다.
-stage=verified-tree
-require_verified_tree "$(git write-tree)"
-# 이미 커밋된 경로만 받았으면 현재 HEAD를 푸시한다.
-if ! git diff --cached --quiet; then
+  git add -A -- "${paths[@]}" "${exclude[@]}"
   stage=git-commit
-  git commit -m "$message" 9>&-
-fi
-staged=
-commit=$(git rev-parse HEAD)
-stage=verified-tree
-require_verified_tree "$(git rev-parse "$commit^{tree}")"
+  if ! git commit --only -m "$message" -- "${paths[@]}" "${exclude[@]}"; then
+    git restore --staged -- "${paths[@]}" "${exclude[@]}"
+    return 1
+  fi
+  printf 'OK action=commit commit=%s\n' "$(git rev-parse HEAD)" >&3
+}
 
-stage=git-push
-git push origin "$commit:refs/heads/main" 9>&-
-printf 'OK commit=%s image=%s\n' "$commit" "$image_id" >&3 || true
+mode=${1:-}
+[[ $# -gt 0 ]]
+shift
+case "$mode" in
+  --snapshot)
+    if (( $# )); then parse_paths "$@"; fi
+    check_snapshot_scope
+    stage=snapshot
+    snapshot_tree >&3
+    ;;
+  --deploy)
+    [[ $# -gt 0 && "$1" =~ ^[0-9a-f]{40}([0-9a-f]{24})?$ ]]
+    verified_tree=$1
+    shift
+    if (( $# )); then parse_paths "$@"; fi
+    deploy
+    ;;
+  --commit)
+    [[ $# -ge 3 && -n "$1" ]]
+    message=$1
+    shift
+    parse_paths "$@"
+    commit_paths
+    ;;
+  --commit-staged)
+    [[ $# == 1 && -n "$1" ]]
+    stage=index
+    git diff --cached --quiet --no-renames -- ':(top,glob)blob/**' ':(top,glob)dist/**' ':(top,glob)**/.env*' ':(top,glob)**/.env*/**'
+    stage=git-commit
+    git commit -m "$1"
+    printf 'OK action=commit commit=%s\n' "$(git rev-parse HEAD)" >&3
+    ;;
+  --rollback)
+    [[ $# == 1 && -n "$1" ]]
+    stage=git-rollback
+    target=$(git rev-parse --verify --end-of-options "$1^{commit}")
+    git diff --cached --quiet
+    git diff --quiet
+    git revert --no-commit "$target"
+    printf 'OK action=rollback target=%s head=%s\n' "$target" "$(git rev-parse HEAD)" >&3
+    ;;
+  --push|--pull)
+    [[ $# == 0 ]]
+    stage=branch
+    branch=$(git symbolic-ref --short HEAD)
+    if [[ "$mode" == --push ]]; then
+      stage=git-push
+      git push --no-follow-tags origin "HEAD:refs/heads/$branch"
+    else
+      stage=git-pull
+      git pull --ff-only --no-rebase --no-autostash origin "refs/heads/$branch"
+    fi
+    printf 'OK action=%s branch=%s commit=%s\n' "${mode#--}" "$branch" "$(git rev-parse HEAD)" >&3
+    ;;
+  *) exit 1 ;;
+esac

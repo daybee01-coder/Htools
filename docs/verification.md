@@ -1,31 +1,60 @@
 # Htools 검증 경로
 
-상위 에이전트가 변경 범위와 아래 명령을 골라 `test-runner`에게 전달한다. 여러 범위가 겹치면 필요한 명령을 모아 한 번에 맡긴다. 패키지 설치와 문서만 수정했을 때의 검증은 상위 에이전트가 직접 한다.
+Claude와 Codex 모두 `npm run verify`로 검증한다. 스크립트가 바뀐 함수와 API를 찾아 [기능 분류](../tests/feature-map.json)에서 필요한 테스트를 고르므로, 테스트를 고르려고 분류 파일이나 소스를 읽지 않는다.
 
-운영 배포까지 바로 진행하는 작업은 [배포 절차](deployment.md)에 따라 Git 트리 ID를 먼저 기록하고, 아래 배포 전 검증 행의 명령을 한 번 실행한다. 같은 트리에서 배포 전 검증을 이미 통과했다면 그 결과를 재사용한다.
+## 명령
 
-| 변경 범위 | 검증 명령 |
+| 상황 | 명령 |
 | --- | --- |
-| 문서만 수정 | `git diff --check` 및 변경한 링크·파일 경로 확인 |
-| SQL 자동완성 | `node --test tests/client/sql-suggestions.test.mjs` |
-| DB 연결 트리 | `node --test tests/browser/dbconn-tree.browser.mjs` (Chrome 필요) |
-| 메모 창 | `node --test tests/browser/vsmm-floating-windows.browser.mjs` (Chrome 필요) |
-| 메모 탭·분할 화면 | `node --test tests/browser/vsmm-workspace.browser.mjs` (Chrome 필요) |
-| 메모 탭과 창의 공통 저장 로직 | 메모 탭·분할 화면 및 메모 창 검증 |
-| 로그인·세션 만료·연결 상태 복원 | `node --test tests/browser/auth-session.browser.mjs` (Chrome 필요) |
-| 터미널 패널 배치 | `node --test tests/client/pane-layout.test.mjs` |
-| 메모와 터미널이 공유하는 탭·분할 로직 | 터미널 패널 배치 및 메모 탭·분할 화면 검증 |
-| 터미널 한글 입력 | `node --test tests/client/terminal-ime.test.mjs`, `npm run test:ime` |
-| 화면 번들·정적 자산·PWA | 아래 서버 API 검증 |
-| 메모·SQL 저장소·볼트 | `node --test`에 각각 `tests/server/vsmm-store.test.mjs`, `tests/server/sql-store.test.mjs`, `tests/server/crypto-vault.test.mjs` 중 관련 파일을 지정 |
-| 서버 API | `npm run build:web` 후 `node --test tests/server/server.test.mjs` |
-| 로컬 브리지 | `node --test tests/agent/bridge.test.mjs` |
-| 서버와 브리지가 공유하는 DB·SSH 코드 | 서버 API 및 로컬 브리지 검증 |
-| TypeScript 변경 | 관련 테스트에 `npm run typecheck` 추가 |
-| 배포 전 검증 | `npm run typecheck`, `npm test`, `npm run test:browser` |
+| 개발 중 | `npm run verify` |
+| 배포 전 | `npm run verify -- --release` |
+| 특정 기능만 | `npm run verify -- N2-2 T5` (소분류 또는 중분류 ID) |
+| 사용자가 전체 검증을 요청함 | `npm run verify -- --all` |
+| 기능의 케이스와 함수 조회 | `npm run verify -- --list N2-2` (ID가 없으면 전체 목록) |
+| 분류 누락만 확인 | `npm run verify -- --check` |
+| 실행 없이 선택 결과만 확인 | `npm run verify -- --dry-run` |
 
-`npm test`에는 전체 빌드와 단위·E2E 테스트가 포함된다. 서버 E2E는 현재 소스를 직접 실행하고 빌드된 화면 파일도 요청한다.
+- 개발 중에는 `HEAD`와 비교해 바뀐 소분류와 그 함수를 쓰는 소분류를 확인한다. 이미 커밋한 변경은 `--base <커밋>`으로 비교한다.
+- 실행에 쓰는 import는 이름별 출처를 비교해 그 이름을 쓰는 함수를 확인한다. 모듈을 불러오는 순서가 바뀌면 파일의 기능과 그 기능을 쓰는 곳도 확인한다. `import type`은 타입 검사로만 확인한다. `tests/helpers/`를 바꾸면 import 경로를 따라 그 도우미를 쓰는 테스트를 실행한다.
+- 배포 전에는 운영에 배포된 트리와 비교해, 같은 방식으로 찾은 소분류가 속한 중분류 전체와 호출을 끝까지 따라가 찾은 소분류를 확인한다.
+- 필요한 빌드와 타입 검사는 스크립트가 함께 실행한다. 브라우저 테스트에는 Chrome이 필요하며 `CHROME_PATH`로 경로를 지정할 수 있다.
+- `tests/db`는 로컬 `postgres:16`, `mariadb:latest` 이미지로 버리는 컨테이너를 임의 포트에 띄우고 끝나면 지운다. 운영 컨테이너는 건드리지 않는다. 이미지를 내려받지 않으며, Docker를 쓸 수 없거나 `HTOOLS_SKIP_DB=1`이면 건너뛰고 `확인 필요`로 알린다.
+- 문서만 바꿨으면 상위 에이전트가 `git diff --check`와 변경된 링크·파일 경로를 직접 확인한다.
 
-`npm run test:browser`는 모든 브라우저 테스트를 실행한다. xterm과 Ghostty만 검증할 때는 `npm run test:ime`을 실행한다. 두 명령에는 Chrome이 필요하며, `CHROME_PATH`로 경로를 지정할 수 있다. 브라우저 전체 검증을 실행했다면 개별 브라우저 테스트 결과도 재사용한다.
+## test-runner 위임
 
-결과에는 실행한 명령, 종료 코드, 테스트 개수를 기록한다. 실패 시 관련 오류와 로그 경로를 남긴다.
+상위 에이전트는 위 명령을 한 번에 하나씩 `test-runner`에게 전달한다. 추가 검증, 재시도, 샌드박스 권한 상승이 필요할 때도 `test-runner`가 직접 실행한다. `test-runner`는 그 명령을 저장소 루트에서 실행하고, 출력과 종료 코드를 그대로 보고한다. 범위를 다시 판단하거나 다른 파일을 읽지 않는다.
+
+| 종료 코드 | 뜻 | 상위 에이전트가 할 일 |
+| --- | --- | --- |
+| 0 | 실행한 테스트 통과 | `미검증`과 `확인 필요`가 있으면 사용자에게 함께 알린다. |
+| 1 | 테스트 실패, 분류 오류, 실행 불가 | 개발 중 검증의 테스트 실패와 분류 오류는 원인을 찾아 고친다. `--all`과 `--release`의 실패, 모든 검증의 `실행 불가`는 고치거나 대신 실행하지 말고 원인과 해결 방법을 사용자에게 보고한 뒤 결정을 기다린다. 로그는 필요한 부분만 읽는다. |
+| 2 | 추가 검증 필요 | npm 스크립트가 바뀌었으면 변경된 명령을 직접 확인한다. 함께 바뀐 코드의 테스트는 이미 실행해 통과한 것이다. 영향 범위를 정할 수 없는 변경은 전체 검증 여부를 사용자에게 묻는다. |
+
+`통과`는 실행한 테스트에 대한 결과다. `미검증`은 바뀐 기능에 아직 테스트가 없는 케이스이므로, 이번 변경과 관련 있으면 테스트를 추가하거나 임시 데이터로 재현한다. `알려진 버그`는 아직 고치지 않아 `todo`로 표시한 테스트다. 실패로 세지 않으며, 버그를 고치면 `todo`를 지우고 `gaps`의 문구를 `cases`로 옮긴다.
+
+로컬 포트를 여는 테스트가 선택됐을 때만 포트를 미리 확인한다. Codex의 기본 샌드박스가 실행을 막으면 `.codex/rules/htools.rules`의 `npm run verify` 규칙으로 샌드박스 밖에서 같은 명령을 실행한다.
+
+## 분류 관리
+
+`tests/feature-map.json`이 분류의 기준이다. ID는 `N2-2`처럼 대분류 글자, 중분류 번호, 소분류 번호로 쓴다. 대분류는 공통(C), VSMM(N), VSsh(T), DBConn(D), 로컬 브리지(B)다.
+
+- 함수나 API를 추가·삭제하거나 이름을 바꾸면 해당 기능의 `functions`나 `api`도 고친다. 빠뜨리면 `분류 오류`로 실패한다. 다른 함수 안에 정의한 함수는 바깥 함수에 포함되므로 적지 않는다.
+- 아직 개발 중인 기능은 `inProgress`에 경로 정규식을 적으면 분류와 테스트 검사에서 빠지고 `확인 필요`로 표시된다. 타입 검사는 그대로 하고, `npm run verify -- H1`처럼 ID를 지정하면 등록한 테스트를 실행한다. 개발을 마치면 분류와 테스트를 등록하고 `inProgress` 항목을 지운다.
+- 케이스의 테스트를 만들면 `gaps`에서 `cases`로 옮기고, 새 테스트 파일은 `tests`에 적는다.
+- 서버나 브리지를 띄워 로컬 포트를 여는 테스트 파일은 `localPortTests`에도 적는다. 빠뜨리면 `분류 오류`로 실패한다. 포트를 여는 도우미를 새로 만들면 `scripts/verify.mjs`의 `PORT_OPENERS`에 더한다.
+- 테스트 이름에는 `하위 메모 아래로는 옮기지 않는다`처럼 기대 결과를 적는다. 새 테스트 이름 앞에는 `[N2-2]`처럼 ID를 붙인다.
+
+## 테스트 작성
+
+모두 임시 자료와 임의 포트를 쓴다. 도우미는 `tests/helpers/`에 있다.
+
+| 도우미 | 쓰는 곳 |
+| --- | --- |
+| `server.mjs`의 `startServer` | 실제 서버와 API |
+| `ssh-server.mjs`의 `startSshServer` | 실제 셸과 SFTP가 있는 SSH 서버 |
+| `terminal.mjs`의 `openTerminal` | 터미널 WebSocket |
+| `app.mjs`의 `openApp`, `vssh.mjs`의 `openVssh` | 빌드한 화면을 실제 서버·SSH·브리지에 붙인 Chrome |
+| `databases.mjs`의 `startDatabase` | 버리는 PostgreSQL·MariaDB |
+
+화면의 DB 응답만 가짜로 넣고, 실제 DB의 응답은 `tests/db`에서 확인한다.

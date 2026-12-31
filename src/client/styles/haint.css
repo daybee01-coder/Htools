@@ -1,0 +1,169 @@
+#view-haint {
+	flex-direction: column;
+	background: var(--vscode-editor-background);
+	color: var(--vscode-editor-foreground);
+	font-size: 13px;
+}
+.haint-bar, .haint-options > div, .haint-bar label, #haint-swatches {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.haint-bar {
+	flex: none;
+	padding: 5px 14px;
+	white-space: nowrap;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	border-bottom: 1px solid var(--vscode-widget-border);
+}
+.haint-bar > *, .haint-options > div > * { flex: none; }
+.haint-bar button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	color: inherit;
+	font: inherit;
+	padding: 5px 8px;
+	min-height: 29px;
+	cursor: pointer;
+}
+.haint-bar button:disabled { opacity: 0.4; cursor: default; }
+.haint-bar button:enabled:hover { background: var(--vscode-list-hoverBackground); }
+.haint-bar button[aria-pressed="true"] {
+	border-color: var(--vscode-focusBorder);
+	background: color-mix(in srgb, var(--vscode-focusBorder) 15%, transparent);
+}
+.haint-bar button.haint-primary {
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	padding-inline: 14px;
+}
+.haint-bar button.haint-primary:hover { background: var(--vscode-button-hoverBackground); }
+.haint-bar svg {
+	width: 18px;
+	height: 18px;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.haint-file, .haint-status { background: var(--vscode-sideBar-background); }
+.haint-file strong { margin-right: 9px; font-size: 15px; }
+.haint-divider { height: 18px; width: 1px; background: var(--vscode-widget-border); margin: 0 4px; }
+#haint-name, #haint-hint {
+	flex: 0 1 auto;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: var(--vscode-descriptionForeground);
+	font-size: 12px;
+	margin-left: auto;
+}
+.haint-tools { padding-block: 7px 2px; border: 0; }
+.haint-tools button { padding: 7px 10px; }
+.haint-options { min-height: 45px; gap: 14px; font-size: 12px; }
+.haint-options input[type="number"] { width: 62px; padding: 4px 5px; }
+.haint-options input[type="color"] { width: 36px; height: 28px; padding: 1px 3px; cursor: pointer; }
+.haint-options input[type="checkbox"] { accent-color: var(--vscode-focusBorder); }
+#haint-swatches { padding: 0 5px; gap: 7px; }
+#haint-swatches button {
+	width: 18px;
+	height: 18px;
+	min-height: 0;
+	padding: 0;
+	border-radius: 50%;
+	border-color: #8886;
+}
+#haint-swatches button[aria-pressed="true"] {
+	outline: 2px solid var(--vscode-focusBorder);
+	outline-offset: 2px;
+}
+#haint-stage {
+	display: flex;
+	min-height: 0;
+	flex: 1;
+	padding: 18px;
+	overflow: auto;
+	overscroll-behavior: contain;
+	background-color: color-mix(in srgb, var(--vscode-editor-background) 92%, var(--vscode-foreground));
+	background-image: radial-gradient(color-mix(in srgb, var(--vscode-foreground) 16%, transparent) 0.8px, transparent 1px);
+	background-size: 16px 16px;
+}
+#haint-paper {
+	position: relative;
+	flex: none;
+	margin: auto;
+	background: repeating-conic-gradient(#e2e2e2 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+	box-shadow: 0 2px 12px #0003, 0 0 0 1px #0002;
+}
+#haint-canvas {
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: crosshair;
+	touch-action: none;
+	outline: none;
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+#haint-selection {
+	position: absolute;
+	border: 1px dashed #101010;
+	outline: 1px dashed white;
+	pointer-events: none;
+	background: #1287f318;
+}
+.haint-status {
+	padding-block: 2px;
+	gap: 4px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	border-bottom: 0;
+	border-top: 1px solid var(--vscode-widget-border);
+}
+#haint-region { margin: 0 auto 0 12px; color: var(--vscode-descriptionForeground); }
+#haint-zoom { width: 58px; }
+.haint-status button { padding: 3px 7px; }
+.haint-status button[data-action="in"], .haint-status button[data-action="out"] { font-size: 18px; width: 30px; }
+.haint-dialog input, .haint-dialog label { min-width: 0; }
+.haint-dialog .btn-row { justify-content: flex-end; }
+.haint-dialog textarea { resize: vertical; }
+@media (max-width: 768px) {
+	.haint-bar { padding-inline: 6px; gap: 2px; scrollbar-width: none; }
+	.haint-bar button { min-height: 34px; padding-inline: 6px; }
+	.haint-file strong, #haint-name, #haint-hint, .haint-tools .haint-divider { display: none; }
+	.haint-file, .haint-options, .haint-options [data-options="select"] {
+		flex-wrap: wrap;
+		justify-content: center;
+	}
+	.haint-file .haint-divider, .haint-options .haint-divider { display: none; }
+	.haint-file [data-edit="paste"] { margin-left: 4px; }
+	.haint-tools { justify-content: space-between; }
+	.haint-tools button { flex-direction: column; font-size: 10.5px; gap: 3px; padding: 4px; min-width: 36px; }
+	.haint-options { gap: 8px; }
+	#haint-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 10px; padding: 5px; }
+	.haint-options [data-options="select"] { max-width: 100%; gap: 2px; }
+	.haint-options [data-options="select"] label { margin-inline: 5px; }
+	#haint-region { margin-left: 4px; }
+	.haint-status { font-size: 11px; }
+}
+
+@media (max-width: 540px) {
+	.haint-file { display: grid; grid-template-columns: repeat(6, auto); }
+	.haint-file [data-edit="paste"], .haint-file [data-action="resize"], .haint-file [data-edit="enhance"] { grid-column: span 2; }
+	.haint-file select { min-width: 0; padding-inline: 3px; }
+	.haint-file button.haint-primary { padding-inline: 8px; }
+	.haint-status { padding-inline: 3px; }
+}
+@media (max-width: 365px) {
+	.haint-bar button { padding-inline: 3px; }
+	.haint-file { font-size: 12px; }
+	.haint-tools button { min-width: 32px; }
+	#haint-swatches { gap: 7px; }
+}

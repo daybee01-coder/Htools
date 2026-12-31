@@ -10,6 +10,26 @@ export const DEFAULT_DB_PORTS = {
 	oracle: 1521
 };
 
+// 드라이버가 Date로 바꾸면 서버 시간대에 따라 값이 달라지므로 DB가 보낸 글자를 그대로 쓴다.
+const PG_DATE_OIDS = new Set([1082, 1114, 1184]);
+const PG_DATE_ARRAY_OIDS = new Set([1115, 1182, 1185]);
+const PG_TEXT_ARRAY_OID = 1009;
+
+function pgTypeParser(oid: number, format?: any): any {
+	if (PG_DATE_OIDS.has(oid)) return (value: string) => value;
+	return pg.types.getTypeParser(PG_DATE_ARRAY_OIDS.has(oid) ? PG_TEXT_ARRAY_OID : oid, format);
+}
+
+/** Oracle의 DATE·TIMESTAMP는 시간대가 없고 드라이버가 서버 시간대의 Date로 만들므로, 같은 시간대로 되돌려 적는다. */
+export function formatOracleCell(value: any, typeName: string) {
+	if (!(value instanceof Date) || !/^(DATE|TIMESTAMP)$/.test(typeName)) return serializeCellValue(value);
+	const pad = (part: number, length = 2) => String(part).padStart(length, '0');
+	const date = `${pad(value.getFullYear(), 4)}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+	const time = `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}`;
+	const ms = value.getMilliseconds();
+	return `${date} ${time}${ms ? `.${pad(ms, 3)}` : ''}`;
+}
+
 export function serializeCellValue(value: any) {
 	if (value === null || value === undefined) return null;
 	if (typeof value === 'boolean' || typeof value === 'number' || typeof value === 'string') return value;
@@ -40,6 +60,8 @@ export async function executeStatementsWithDbProfile(profile: DbProfile, items: 
 			database: profile.database || undefined,
 			connectTimeout: profile.connectTimeoutMs || 15000,
 			rowsAsArray: true,
+			dateStrings: true,
+			supportBigNumbers: true,
 			ssl: profile.tls?.enabled ? { rejectUnauthorized: profile.tls.rejectUnauthorized !== false } : undefined
 		});
 		try {
@@ -94,6 +116,7 @@ export async function executeStatementsWithDbProfile(profile: DbProfile, items: 
 			password: profile.password,
 			database: profile.database || undefined,
 			connectionTimeoutMillis: profile.connectTimeoutMs || 15000,
+			types: { getTypeParser: pgTypeParser },
 			ssl: profile.tls?.enabled ? { rejectUnauthorized: profile.tls.rejectUnauthorized !== false } : undefined
 		});
 		await client.connect();
@@ -184,7 +207,7 @@ export async function executeStatementsWithDbProfile(profile: DbProfile, items: 
 				const allRows = result.rows || [];
 				const truncated = allRows.length > maxRows;
 				const sliced = truncated ? allRows.slice(0, maxRows) : allRows;
-				const materializedRows = await Promise.all(sliced.map(async (row: any[]) => Promise.all(row.map(async (cell: any) => {
+				const materializedRows = await Promise.all(sliced.map(async (row: any[]) => Promise.all(row.map(async (cell: any, index: number) => {
 					if (cell && typeof cell === 'object' && typeof cell.getData === 'function') {
 						try {
 							return serializeCellValue(await cell.getData());
@@ -192,7 +215,7 @@ export async function executeStatementsWithDbProfile(profile: DbProfile, items: 
 							return null;
 						}
 					}
-					return serializeCellValue(cell);
+					return formatOracleCell(cell, String(result.metaData[index]?.dbTypeName ?? ''));
 				}))));
 				const columns = result.metaData.map((m: any, index: number) => ({
 					name: m.name || `col_${index + 1}`,

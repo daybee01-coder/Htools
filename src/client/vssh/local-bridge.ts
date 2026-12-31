@@ -43,7 +43,8 @@ export function syncLocalBridgeSettingsUi() {
 
 export async function downloadViaFetch(url: string, fallbackFilename: string, headers = {}, fetchOptions = {}) {
 	try {
-		const res = await fetch(url, { credentials: 'include', headers, ...fetchOptions });
+		// 로컬 브리지는 쿠키를 받는 교차 출처 요청을 허용하지 않으므로 Htools 서버에만 쿠키를 보낸다.
+		const res = await fetch(url, { credentials: 'same-origin', headers, ...fetchOptions });
 		if (!res.ok) {
 			const ct = res.headers.get('content-type') || '';
 			const data = ct.includes('application/json') ? await res.json().catch((): null => null) : null;

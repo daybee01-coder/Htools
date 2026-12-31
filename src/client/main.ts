@@ -4,6 +4,7 @@
 import './vssh/terminal-engine.ts';
 import { bootAuth } from './auth/auth.ts';
 import { wireDbconnEvents } from './dbconn/events.ts';
+import { wireHaintEvents } from './haint/workspace.ts';
 import { wireShellEvents } from './layout/events.ts';
 import { initPwa } from './layout/pwa.ts';
 import { initTheme } from './layout/theme.ts';
@@ -21,5 +22,6 @@ wireConverterEvents();
 wireVsshEvents();
 wireLocalExplorerEvents();
 wireDbconnEvents();
+wireHaintEvents();
 wireSettingsEvents();
 bootAuth().catch((err: any) => toast(err.message));

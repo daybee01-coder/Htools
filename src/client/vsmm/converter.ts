@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import { api } from '../core/api.ts';
 import { qs, qsa } from '../core/dom.ts';
 import { state } from '../core/state.ts';
@@ -77,7 +78,7 @@ export async function runConverter() {
 		c.previewHtml = res.previewHtml || '';
 		qs('#conv-output').value = c.output;
 		qs('#conv-target-stats').textContent = formatStats(c.output);
-		qs('#conv-preview').innerHTML = c.previewHtml || '<p class="muted">미리볼 내용이 아직 없습니다.</p>';
+		qs('#conv-preview').innerHTML = DOMPurify.sanitize(c.previewHtml) || '<p class="muted">미리볼 내용이 아직 없습니다.</p>';
 	} catch (err) {
 		qs('#conv-output').value = err.message;
 	}

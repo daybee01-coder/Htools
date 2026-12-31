@@ -23,6 +23,7 @@ const optionalNativeStubPlugin = {
 
 rmSync(publicDir, { recursive: true, force: true });
 cpSync(resolve(root, 'public'), publicDir, { recursive: true });
+cpSync(fileURLToPath(import.meta.resolve('@imagemagick/magick-wasm/magick.wasm')), resolve(publicDir, 'vendor/haint/magick.wasm'));
 
 const [app] = await Promise.all([
 	esbuild.build({
@@ -38,6 +39,15 @@ const [app] = await Promise.all([
 		charset: 'utf8',
 		external: ['/vendor/*'],
 		metafile: true
+	}),
+	esbuild.build({
+		entryPoints: { convert: resolve(root, 'src/client/haint/convert-worker.ts') },
+		outdir: resolve(publicDir, 'vendor/haint'),
+		bundle: true,
+		platform: 'browser',
+		format: 'esm',
+		target: ['es2022'],
+		minify: true
 	}),
 	esbuild.build({
 		entryPoints: { styles: resolve(root, 'src/client/styles/index.css') },

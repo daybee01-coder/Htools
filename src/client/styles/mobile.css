@@ -25,7 +25,7 @@
 	.mobile-header-actions { display: flex; align-items: center; gap: 4px; }
 	.mobile-bottom-nav {
 		display: grid;
-		grid-template-columns: repeat(4, 1fr);
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		background: var(--vscode-activityBar-background);
 		border-top: 1px solid var(--vscode-activityBar-border);
 		padding-bottom: env(safe-area-inset-bottom);

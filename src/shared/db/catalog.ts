@@ -1,4 +1,4 @@
-import { executeWithDbProfile } from './execute.ts';
+import { executeWithDbProfile, testDbProfile } from './execute.ts';
 import type { DbProfile, DbSchemaBucket } from './types.ts';
 
 export function groupCatalogRows(rows: any[], defaultSchema: string) {
@@ -35,6 +35,8 @@ function ensureSchemaBucket(bySchema: Map<string, DbSchemaBucket>, name: string)
 }
 
 export async function getDbCatalog(profile: DbProfile) {
+	// 아래 조회는 권한이 없는 항목을 건너뛰므로, 접속 실패는 먼저 확인해 알린다.
+	await testDbProfile(profile);
 	const bySchema = new Map();
 	const safeRun = async (sql: string, params: any[] = [], limit = 10000) => {
 		try {

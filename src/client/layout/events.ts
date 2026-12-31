@@ -67,7 +67,7 @@ function toggleDrawer() {
 }
 
 function toggleSidebar() {
-	if (activeTab === 'settings') return;
+	if (!qs(`.sidebar[data-drawer="${activeTab}"]`)) return;
 	if (window.innerWidth <= 768) {
 		toggleDrawer();
 		return;
@@ -245,7 +245,7 @@ export function wireShellEvents() {
 	window.addEventListener('keydown', e => {
 		if (e.key === 'Escape') {
 			if (!qs('#context-menu').hidden) { hideContextMenu(); return; }
-			if (!qs('#modal-backdrop').hidden) { closeModal(); return; }
+			if (!qs('#modal-backdrop').hidden) { qs('#modal-close').click(); return; }
 		}
 		const target = e.target instanceof Element ? e.target : null;
 		const inEditable = target && (target.matches('input, textarea, select') || Boolean(target.closest('[contenteditable="true"]')));

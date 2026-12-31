@@ -1,0 +1,7 @@
+# 서버·브라우저 테스트가 로컬 포트를 쓰므로 검증 명령만 샌드박스 밖에서 승인 없이 실행한다.
+prefix_rule(
+    pattern = ["npm", "run", "verify"],
+    decision = "allow",
+    match = ["npm run verify", "npm run verify -- --release"],
+    not_match = ["npm run build", "npm install"],
+)

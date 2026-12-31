@@ -4,7 +4,7 @@ import { state } from '../core/state.ts';
 import { closeDrawer } from './drawer.ts';
 import { SVG_ICONS } from '../ui/icons.ts';
 
-const VALID_TABS = ['vsmm', 'vssh', 'dbconn', 'settings'];
+const VALID_TABS = ['vsmm', 'vssh', 'dbconn', 'haint', 'settings'];
 const savedSessionTab = (() => {
 	try { return sessionStorage.getItem('htools.activeTab'); } catch { return null; }
 })();
@@ -13,10 +13,12 @@ export let activeTab = VALID_TABS.includes(params.get('tab'))
 	: (VALID_TABS.includes(savedSessionTab) ? savedSessionTab : 'vsmm');
 
 // ── Tab Switching ─────────────────────────────────────────────────────────
-const TAB_TITLES: Record<string, any> = { vsmm: 'VSMM', vssh: 'VSsh', dbconn: '데이터베이스', settings: '설정' };
+const TAB_TITLES: Record<string, any> = { vsmm: 'VSMM', vssh: 'VSsh', dbconn: '데이터베이스', haint: 'Haint', settings: '설정' };
 
 export function syncLayoutControls() {
-	const sidebarOpen = state.layout.sidebarVisible && activeTab !== 'settings';
+	const hasSidebar = !!qs(`.sidebar[data-drawer="${activeTab}"]`);
+	const sidebarOpen = state.layout.sidebarVisible && hasSidebar;
+	qs('#btn-drawer-toggle').style.visibility = hasSidebar ? 'visible' : 'hidden';
 	const hasPanel = activeTab === 'vssh' || activeTab === 'dbconn';
 	const panelOpen = activeTab === 'vssh'
 		? state.vssh.sftpVisible
@@ -24,9 +26,9 @@ export function syncLayoutControls() {
 
 	qs('#app-shell').classList.toggle('sidebar-hidden', !state.layout.sidebarVisible);
 	qsa('[data-layout-toggle="sidebar"]').forEach(btn => {
-		btn.disabled = activeTab === 'settings';
+		btn.disabled = !hasSidebar;
 		btn.innerHTML = sidebarOpen ? SVG_ICONS.layoutSidebarOpen : SVG_ICONS.layoutSidebarClosed;
-		btn.title = sidebarOpen ? '기본 사이드바 숨기기 (Ctrl+B)' : '기본 사이드바 표시 (Ctrl+B)';
+		btn.title = !hasSidebar ? '현재 탭에는 사이드바가 없습니다' : sidebarOpen ? '기본 사이드바 숨기기 (Ctrl+B)' : '기본 사이드바 표시 (Ctrl+B)';
 	});
 	qsa('[data-layout-toggle="panel"]').forEach(btn => {
 		btn.disabled = !hasPanel;
@@ -63,7 +65,6 @@ export function switchTab(tab: any) {
 	if (tab !== 'dbconn') {
 		tabSwitchHandlers.leaveDbconn();
 	}
-	qs('#btn-drawer-toggle').style.visibility = tab === 'settings' ? 'hidden' : 'visible';
 	syncLayoutControls();
 	if (tab === 'vssh') {
 		tabSwitchHandlers.enterVssh();
