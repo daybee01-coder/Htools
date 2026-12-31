@@ -4,16 +4,21 @@ import { enhance, mosaic, rectangle, removeBackground, type Point, type Rect } f
 
 export type DragTool = Shape | 'brush' | 'eraser' | 'select';
 
-export function createEditor(canvas: HTMLCanvasElement) {
+export function createEditor(canvas: HTMLCanvasElement, name = 'Haint') {
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new Error('캔버스를 만들 수 없습니다.');
 	const history = createHistory();
-	let name = 'Haint';
+	let revision = Symbol();
 	let selection: Rect | null = null;
 	let drag: { tool: DragTool; start: Point; last: Point; style: Stroke; before: Frame | null; previousSelection: Rect | null } | null = null;
 
 	function snapshot(): Frame {
-		return { pixels: ctx.getImageData(0, 0, canvas.width, canvas.height), name, selection };
+		return { pixels: ctx.getImageData(0, 0, canvas.width, canvas.height), name, selection, revision };
+	}
+
+	function record(before = snapshot()) {
+		history.record(before);
+		revision = Symbol();
 	}
 
 	function restore(frame: Frame) {
@@ -23,10 +28,11 @@ export function createEditor(canvas: HTMLCanvasElement) {
 		ctx.putImageData(frame.pixels, 0, 0);
 		selection = frame.selection;
 		name = frame.name;
+		revision = frame.revision;
 	}
 
 	function replace(image: HTMLCanvasElement, title = name) {
-		history.record(snapshot());
+		record();
 		canvas.width = image.width;
 		canvas.height = image.height;
 		ctx.drawImage(image, 0, 0);
@@ -61,12 +67,13 @@ export function createEditor(canvas: HTMLCanvasElement) {
 		const { x, y, width, height } = selection ?? { x: 0, y: 0, width: canvas.width, height: canvas.height };
 		const image = ctx.getImageData(x, y, width, height);
 		apply(image);
-		history.record(snapshot());
+		record();
 		ctx.putImageData(image, x, y);
 	}
 
 	return {
 		get name() { return name; },
+		get revision() { return revision; },
 		get selection() { return selection; },
 		get dragging() { return !!drag; },
 		canUndo: history.canUndo,
@@ -89,7 +96,7 @@ export function createEditor(canvas: HTMLCanvasElement) {
 		crop() { if (selection) replace(extract(canvas, selection)); },
 		clear() {
 			if (!selection) return;
-			history.record(snapshot());
+			record();
 			ctx.clearRect(selection.x, selection.y, selection.width, selection.height);
 			selection = null;
 		},
@@ -101,13 +108,13 @@ export function createEditor(canvas: HTMLCanvasElement) {
 				const enlarged = surface(width, height);
 				enlarged.drawImage(canvas, 0, 0);
 				replace(enlarged.canvas);
-			} else history.record(snapshot());
+			} else record();
 			ctx.drawImage(image, x, y);
 			selection = { x, y, width: image.width, height: image.height };
 		},
 		text(at: Point, value: string, color: string, size: number) {
 			if (!value.trim()) return;
-			history.record(snapshot());
+			record();
 			drawText(ctx, at, value, color, size);
 			selection = null;
 		},
@@ -116,7 +123,7 @@ export function createEditor(canvas: HTMLCanvasElement) {
 		removeBackground(at: Point, tolerance: number) {
 			const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 			if (!removeBackground(image, at, tolerance)) return;
-			history.record(snapshot());
+			record();
 			ctx.putImageData(image, 0, 0);
 			selection = null;
 		},
@@ -129,7 +136,7 @@ export function createEditor(canvas: HTMLCanvasElement) {
 		finish(point: Point) {
 			if (!drag) return;
 			move(point);
-			if (drag.tool !== 'select') history.record(drag.before);
+			if (drag.tool !== 'select') record(drag.before);
 			drag = null;
 		},
 		cancel() {

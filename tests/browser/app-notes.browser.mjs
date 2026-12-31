@@ -190,7 +190,8 @@ test('[N2-2] 트리에서 끌어 다른 메모 아래와 최상위로 옮긴다'
 	const { page, row, saved } = await openNotes(t, '가', '나');
 	await drag(page, row('나'), row('가'));
 	await same(saved, [{ 가: ['나'] }]);
-	await row('나').waitFor();
+	// 서버 저장 후 트리를 다시 그리므로, 하위 메모로 들여쓴 새 행이 나온 뒤에 끈다.
+	await until(() => row('나').evaluate(el => el.style.paddingLeft === '20px'));
 	await drag(page, row('나'), page.locator('.drop-root-zone').first(), { y: 0.95 });
 	await same(saved, ['가', '나']);
 });

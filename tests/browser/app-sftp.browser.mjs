@@ -168,7 +168,12 @@ test('[T5-4][C2-5] 저장에 실패하면 변경 표시를 남기고, 닫을 때
 	await modal.locator('button', { hasText: '취소' }).click();
 	assert.equal(await editor.inputValue(), '새 내용');
 	await tab.locator('.close-x').click();
-	await modal.locator('button', { hasText: '저장 후 닫기' }).click();
+	// 첫 저장의 실패 알림이 남아 있어도 두 번째 요청이 끝난 뒤에만 권한을 복구한다.
+	const [retry] = await Promise.all([
+		page.waitForResponse('**/api/vssh/sftp/write-text'),
+		modal.locator('button', { hasText: '저장 후 닫기' }).click()
+	]);
+	assert.equal(retry.ok(), false);
 	await toast('파일 저장 실패');
 	assert.equal(await tab.count(), 1, '저장하지 못하면 닫지 않는다');
 	chmodSync(`${remote}/a.txt`, 0o600);

@@ -316,8 +316,16 @@ test('[C4-2] SQL 파일을 고른 범위만 정리하고, 취소하면 지우지
 	await page.locator('.sql-manage-row', { hasText: '최근' }).locator('input').check();
 	await clean('#btn-sql-clean-selected');
 	await expectGone(['빈파일', '두달전', '열흘전', '최근']);
-	await clean('#btn-sql-clean-all');
-	await until(async () => (await titles()).length === 0);
-	const { sqlDir } = (await api('GET', '/api/dbconn/sql-files')).data;
-	assert.deepEqual(readdirSync(sqlDir).filter(name => name.endsWith('.sql')), []);
+	// 정리 응답을 받은 DBConn이 빈 SQL-1 탭을 만들기 전에 삭제 결과를 기록한다.
+	const cleanupUrl = '**/api/dbconn/sql-files/cleanup';
+	let remaining;
+	await page.route(cleanupUrl, async route => {
+		const response = await route.fetch();
+		const { files, sqlDir } = (await api('GET', '/api/dbconn/sql-files')).data;
+		remaining = { files, disk: readdirSync(sqlDir).filter(name => name.endsWith('.sql')) };
+		await route.fulfill({ response });
+	}, { times: 1 });
+	const [response] = await Promise.all([page.waitForResponse(cleanupUrl), clean('#btn-sql-clean-all')]);
+	assert.ok(response.ok());
+	assert.deepEqual(remaining, { files: [], disk: [] });
 });

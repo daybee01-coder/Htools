@@ -16,8 +16,9 @@ interface Controls {
 	error(message: string): void;
 }
 
-export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls) {
-	const editor = createEditor(canvas);
+export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls, name?: string) {
+	const editor = createEditor(canvas, name);
+	const listeners = new AbortController();
 	let pointer: number | null = null;
 	let busy = false;
 
@@ -65,7 +66,7 @@ export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls) 
 	canvas.addEventListener('lostpointercapture', e => { if (pointer === e.pointerId) cancel(); });
 	canvas.addEventListener('pointercancel', e => { if (pointer === e.pointerId) cancel(); });
 
-	async function run(action: EditAction | 'open', file?: File) {
+	async function run(action: EditAction, file?: File) {
 		if (busy || pointer !== null || !controls.active()) return;
 		busy = true;
 		try {
@@ -74,11 +75,10 @@ export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls) 
 				if (!clip) throw new Error('먼저 영역을 선택하세요.');
 				await copyImage(clip);
 				if (action === 'cut' && controls.active()) editor.clear();
-			} else if (action === 'paste' || action === 'open') {
+			} else if (action === 'paste') {
 				const image = file ? await decode(file) : await readImage();
 				if (!controls.active()) return;
-				if (action === 'open') editor.open(image, file.name.replace(/\.[^.]+$/, '') || 'Haint');
-				else editor.paste(image);
+				editor.paste(image);
 			} else editor[action]();
 		} catch (error) {
 			controls.error(error instanceof Error ? error.message : '이미지를 처리할 수 없습니다.');
@@ -97,7 +97,7 @@ export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls) 
 		if (!file) return;
 		e.preventDefault();
 		void run('paste', file);
-	});
+	}, { signal: listeners.signal });
 	window.addEventListener('keydown', e => {
 		if (!controls.active() || e.defaultPrevented || e.isComposing || editable(e.target) || e.altKey) return;
 		if (e.key === 'Escape' && !busy) {
@@ -109,7 +109,7 @@ export function wireEditorEvents(canvas: HTMLCanvasElement, controls: Controls) 
 		if (!action) return;
 		e.preventDefault();
 		void run(action);
-	});
+	}, { signal: listeners.signal });
 
-	return { editor, run, get busy() { return busy; } };
+	return { editor, run, dispose: () => listeners.abort(), get busy() { return busy; } };
 }

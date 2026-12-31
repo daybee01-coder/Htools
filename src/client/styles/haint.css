@@ -1,6 +1,36 @@
-#view-haint {
-	flex-direction: column;
-	background: var(--vscode-editor-background);
+#haint-sources {
+	display: flex;
+	gap: 6px;
+	padding: 6px 12px 12px;
+}
+#haint-sources button { flex: 1; padding-inline: 4px; }
+#haint-tree details > :is(details, button) { margin-left: 16px; }
+#haint-tree summary::-webkit-details-marker { display: none; }
+#haint-tree summary .tree-icon { gap: 6px; }
+#haint-tree details[open] > summary svg:first-child { transform: rotate(90deg); }
+:where(#haint-tree) button {
+	border: none;
+	background: transparent;
+	color: inherit;
+	text-align: left;
+	width: 100%;
+}
+#haint-tree details > button { width: calc(100% - 16px); }
+#haint-tabs .term-tab { flex: none; gap: 6px; padding-right: 6px; }
+#haint-tabs [role="tab"] {
+	background: transparent;
+	border: none;
+	padding: 0;
+	max-width: 180px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+	align-self: stretch;
+}
+#haint-tabs .close-x { width: 24px; height: 28px; }
+.haint-editor {
 	color: var(--vscode-editor-foreground);
 	font-size: 13px;
 }
@@ -135,6 +165,8 @@
 .haint-dialog .btn-row { justify-content: flex-end; }
 .haint-dialog textarea { resize: vertical; }
 @media (max-width: 768px) {
+	#haint-sources button, #haint-tree .tree-row { min-height: 36px; }
+	#haint-tabs .close-x { width: 30px; height: 32px; }
 	.haint-bar { padding-inline: 6px; gap: 2px; scrollbar-width: none; }
 	.haint-bar button { min-height: 34px; padding-inline: 6px; }
 	.haint-file strong, #haint-name, #haint-hint, .haint-tools .haint-divider { display: none; }

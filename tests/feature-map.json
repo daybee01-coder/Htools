@@ -72,10 +72,11 @@
 		"how": ["브라우저"],
 		"priority": "상",
 		"tests": ["tests/browser/app-haint.browser.mjs"],
-		"cases": ["탭을 이동해도 이미지와 편집 이력이 남는다", "크기 변경·선택·모자이크·배경 제거·저장을 수행한다", "모바일에서도 도구와 캔버스에 접근한다"],
+		"cases": ["탭을 이동해도 이미지와 편집 이력이 남는다", "크기 변경·선택·모자이크·배경 제거·저장을 수행한다", "모바일에서도 도구와 캔버스에 접근한다", "공통 사이드바에서 로컬 폴더의 이미지와 개별 파일을 연다", "메뉴 아래 탭마다 그림·선택·배율·이력을 유지하고 변경한 탭을 닫기 전에 확인한다"],
 		"gaps": [],
 		"functions": {
-			"src/client/haint/workspace.ts": ["wireHaintEvents"]
+			"src/client/haint/workspace.ts": ["wireHaintEvents"],
+			"src/client/haint/explorer.ts": ["wireImageExplorer"]
 		},
 		"api": []
 	},

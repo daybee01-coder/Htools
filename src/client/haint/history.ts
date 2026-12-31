@@ -4,6 +4,7 @@ export interface Frame {
 	pixels: ImageData;
 	selection: Rect | null;
 	name: string;
+	revision: symbol;
 }
 
 export function createHistory(maxBytes = 96 * 1024 * 1024) {
