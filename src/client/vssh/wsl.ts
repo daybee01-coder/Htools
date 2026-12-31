@@ -7,7 +7,7 @@ import { SVG_ICONS } from '../ui/icons.ts';
 import { openModal } from '../ui/modal.ts';
 import { toast } from '../ui/toast.ts';
 import { bridgeApi, openLocalBridgeSetupModal } from './local-bridge.ts';
-import { addTabToPane } from './pane-layout.ts';
+import { addTabToPane } from '../layout/pane-layout.ts';
 import { openSshSocketForTab } from './terminal.ts';
 import { loadVsshTree } from './tree.ts';
 import { activateSshTab, renderVsshWorkspace } from './workspace.ts';

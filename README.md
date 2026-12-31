@@ -34,9 +34,11 @@ VSMM(메모), VSsh(SSH 터미널·SFTP), DBConn(MySQL/MariaDB/PostgreSQL/Oracle 
 
 ```bash
 npm install
-npm test        # 빌드 후 테스트
-npm start       # 빌드 결과(dist/) 실행
-npm run dev     # 개발 서버
+npm test             # 빌드 후 테스트
+npm run test:browser # 전체 브라우저 테스트 (Chrome 필요)
+npm run test:ime     # 터미널 브라우저 테스트 (Chrome 필요)
+npm start            # 빌드 결과(dist/) 실행
+npm run dev          # 개발 서버
 ```
 
 브라우저에서 `http://localhost:3080` (또는 서버 IP `:3080`)으로 접속합니다.

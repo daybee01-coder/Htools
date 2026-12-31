@@ -12,6 +12,7 @@
 - 로컬 모듈 CLI는 `src/agent/index.ts`, HTTP 서버는 `bridge.ts`다. 기본 주소는 `127.0.0.1:3081`이다. 사용자 PC에는 이전 버전이 남아 있을 수 있다. 기존 설치의 토큰이 있는 `~/.vshoon` 경로를 유지한다.
 - 화면 진입점은 `src/client/main.ts`다. 각 기능의 이벤트는 해당 폴더의 `events.ts`에서 연결한다. 화면은 일반 TypeScript로 작성하고 BlockNote 편집기는 React로 작성한다.
 - `src/client/core/`는 기능 폴더를 import하지 않는다. 기능 폴더 사이에 순환 import가 생기면 `layout/events.ts`에서 핸들러를 등록해 끊는다.
+- 메모와 터미널이 함께 쓰는 분할 트리와 탭 이동은 `src/client/layout/pane-layout.ts`에 있다. 메모 탭과 창에서 공통으로 쓰는 저장 순서와 본문 전송은 `src/client/vsmm/note-save.ts`에 있다.
 - 로컬 import에는 `.ts` 확장자를 쓴다. Node.js에서 TypeScript를 직접 실행하므로 `enum`, `namespace`, 생성자 매개변수 속성을 쓰지 않는다. `strictNullChecks`를 켜려면 기존 null 처리 동작부터 검증한다.
 - `main.ts`는 `vssh/terminal-engine.ts`를 가장 먼저 import한다. CSS 적용 순서는 `src/client/styles/index.css`의 `@import` 순서를 따른다.
 - HTML의 정적 자산 버전과 서비스 워커 캐시 이름은 `scripts/build.mjs`에서 생성한다.

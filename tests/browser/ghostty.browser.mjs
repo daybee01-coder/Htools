@@ -16,12 +16,12 @@ test('Ghostty Web terminal input in Chrome', async t => {
 	const errors = [];
 	page.on('pageerror', error => errors.push(error.message));
 	const imeModule = await bundleClientModule('vssh/terminal-ime-ghostty.ts');
-	const layoutModule = await bundleClientModule('vssh/pane-layout.ts');
+	const layoutModule = await bundleClientModule('vssh/terminal-helpers.ts');
 	await page.route('http://localhost/**', route => {
 		const path = new URL(route.request().url()).pathname;
 		if (path === '/') return route.fulfill({ contentType: 'text/html', body: '<div id="terminal"></div><input id="other">' });
 		if (path === '/terminal-ime-ghostty.js') return route.fulfill({ contentType: 'application/javascript', body: imeModule });
-		if (path === '/pane-layout.js') return route.fulfill({ contentType: 'application/javascript', body: layoutModule });
+		if (path === '/terminal-helpers.js') return route.fulfill({ contentType: 'application/javascript', body: layoutModule });
 		if (path !== '/ghostty.js') return route.abort();
 		return route.fulfill({ path: fileURLToPath(import.meta.resolve('ghostty-web')), contentType: 'application/javascript' });
 	});
@@ -34,7 +34,7 @@ test('Ghostty Web terminal input in Chrome', async t => {
 		window.sent = [];
 		term.onData(data => window.sent.push(data));
 		// Ghostty listens for the wheel on the same element, so register first as terminal.ts does.
-		const { createMouseReportingFilter, forwardWheelToProgram } = await import('/pane-layout.js');
+		const { createMouseReportingFilter, forwardWheelToProgram } = await import('/terminal-helpers.js');
 		window.filter = createMouseReportingFilter();
 		forwardWheelToProgram(document.getElementById('terminal'), term, window.filter.acceptsWheel, data => window.sent.push(data));
 		term.open(document.getElementById('terminal'));

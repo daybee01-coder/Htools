@@ -10,7 +10,7 @@ import { SVG_ICONS } from '../ui/icons.ts';
 import { openConfirmModal } from '../ui/modal.ts';
 import { toast } from '../ui/toast.ts';
 import { bridgeApi, downloadViaFetch, prepareLocalBridgeSshSession } from '../vssh/local-bridge.ts';
-import { addTabToPane } from '../vssh/pane-layout.ts';
+import { addTabToPane } from '../layout/pane-layout.ts';
 import { createRemoteFileStageElement } from '../vssh/remote-file.ts';
 import { persistVsshSessionState } from '../vssh/session-state.ts';
 import { fitActiveSshTerminal } from '../vssh/terminal.ts';

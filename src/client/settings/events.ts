@@ -6,7 +6,7 @@ import { loadSettingsSqlFiles, runSettingsSqlCleanup, settingsSqlSelectedIds } f
 import { syncLocalSftpPaneVisibility } from '../sftp/local-explorer.ts';
 import { toast } from '../ui/toast.ts';
 import { bridgeApi, downloadLocalBridgeAgent, syncLocalBridgeSettingsUi } from '../vssh/local-bridge.ts';
-import { DISABLE_MOUSE_MODES } from '../vssh/pane-layout.ts';
+import { DISABLE_MOUSE_MODES } from '../vssh/terminal-helpers.ts';
 import { connectPendingRestoredWslTabs } from '../vssh/session-state.ts';
 import { terminalPrefs } from '../vssh/terminal-theme.ts';
 import { syncLocalWslSessionsIntoTree } from '../vssh/wsl.ts';

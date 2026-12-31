@@ -2,7 +2,7 @@ import { api } from '../core/api.ts';
 import { state } from '../core/state.ts';
 import { setSftpPanelVisible } from '../sftp/remote-explorer.ts';
 import { bridgeApi, prepareLocalBridgeSshSession } from './local-bridge.ts';
-import { addTabToPane, findPaneContainingTab, getAllPanes } from './pane-layout.ts';
+import { addTabToPane, findPaneContainingTab, getAllPanes } from '../layout/pane-layout.ts';
 import { createRemoteFileStageElement } from './remote-file.ts';
 import { openSshSocketForTab } from './terminal.ts';
 import { activateSshTab, renderVsshWorkspace } from './workspace.ts';

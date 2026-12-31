@@ -40,9 +40,10 @@ export interface OpenNote {
 export interface NoteEditorOwner {
 	note: OpenNote;
 	dirty: boolean;
+	editCount: number;
 	closed: boolean;
 	autoSaveTimer: any;
-	savingPromise: Promise<any> | null;
+	savingPromise: Promise<void> | null;
 	bn: any;
 	textarea: HTMLTextAreaElement | null;
 	[key: string]: any;

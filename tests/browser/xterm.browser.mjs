@@ -21,7 +21,7 @@ test('xterm.js Korean input in Chrome', async t => {
 	]);
 	const modules = new Map([
 		['/terminal-ime.js', await bundleClientModule('vssh/terminal-ime.ts')],
-		['/pane-layout.js', await bundleClientModule('vssh/pane-layout.ts')]
+		['/terminal-helpers.js', await bundleClientModule('vssh/terminal-helpers.ts')]
 	]);
 	await page.route('http://localhost/**', route => {
 		const path = new URL(route.request().url()).pathname;
@@ -256,7 +256,7 @@ test('xterm.js Korean input in Chrome', async t => {
 			});
 		};
 		const write = filtered => page.evaluate(async filtered => {
-			const { createMouseReportingFilter } = await import('/pane-layout.js');
+			const { createMouseReportingFilter } = await import('/terminal-helpers.js');
 			const data = '\x1b[2J\x1b[Hcopy me\x1b[?1002h\x1b[?1006h';
 			await new Promise(resolve => window.term.write(filtered ? createMouseReportingFilter()(data) : data, resolve));
 		}, filtered);
@@ -265,7 +265,7 @@ test('xterm.js Korean input in Chrome', async t => {
 		await write(false);
 		const unfiltered = await drag();
 		const disabled = await page.evaluate(async () => {
-			const { DISABLE_MOUSE_MODES } = await import('/pane-layout.js');
+			const { DISABLE_MOUSE_MODES } = await import('/terminal-helpers.js');
 			await new Promise(resolve => window.term.write(DISABLE_MOUSE_MODES, resolve));
 		}).then(drag);
 		assert.deepEqual([filtered, unfiltered, disabled], ['copy me', '', 'copy me']);
@@ -273,7 +273,7 @@ test('xterm.js Korean input in Chrome', async t => {
 
 	await t.test('the wheel is sent to a program that requests mouse reporting, and a drag still selects text', async () => {
 		await page.evaluate(async () => {
-			const { createMouseReportingFilter, forwardWheelToProgram } = await import('/pane-layout.js');
+			const { createMouseReportingFilter, forwardWheelToProgram } = await import('/terminal-helpers.js');
 			const filter = createMouseReportingFilter();
 			window.writeFiltered = data => new Promise(resolve => {
 				const output = filter(data);

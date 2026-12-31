@@ -23,7 +23,7 @@ import {
 	removeTabFromLayout,
 	reorderOrMoveTab,
 	splitPaneWithTab
-} from './pane-layout.ts';
+} from '../layout/pane-layout.ts';
 import { createRemoteFileStageElement, saveRemoteFileTab } from './remote-file.ts';
 import { persistVsshSessionState } from './session-state.ts';
 import {

@@ -2,27 +2,29 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
 	addTabToPane,
-	buildClipboardImageFileName,
 	computeDropZone,
+	findPaneById,
+	findPaneContainingTab,
+	getAllPanes,
+	getTopRightPane,
+	removeTabFromLayout,
+	reorderOrMoveTab,
+	splitPaneWithTab
+} from '../../src/client/layout/pane-layout.ts';
+import {
+	buildClipboardImageFileName,
 	createMouseReportingFilter,
 	disableAllBroadcastTabs,
 	disableBroadcastTab,
 	enableAllBroadcastTabs,
 	enableBroadcastTab,
 	extensionForImageMime,
-	findPaneById,
-	findPaneContainingTab,
 	formatTerminalPastePayload,
-	getAllPanes,
 	getBroadcastTargetTabIds,
-	getTopRightPane,
-	removeTabFromLayout,
-	reorderOrMoveTab,
 	sanitizeDroppedFileName,
 	shouldTreatAsImagePaste,
-	splitPaneWithTab,
 	toggleBroadcastShiftClick
-} from '../../src/client/vssh/pane-layout.ts';
+} from '../../src/client/vssh/terminal-helpers.ts';
 
 test('tab drag-and-drop reordering within the same pane and moving across panes', () => {
 	let { root, paneId: p1 } = addTabToPane(null, 'p1', 't1');

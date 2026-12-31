@@ -20,7 +20,7 @@ import {
 } from './pane-drop.ts';
 import type { TabMove } from './pane-drop.ts';
 import { createPaneSplitter } from './pane-splitter.ts';
-import { reorderOrMoveTab } from '../vssh/pane-layout.ts';
+import { reorderOrMoveTab } from '../layout/pane-layout.ts';
 import type { PaneNode } from '../types.ts';
 
 const ACTION_ICONS = {

@@ -7,7 +7,7 @@ import {
 	formatTerminalPastePayload,
 	sanitizeDroppedFileName,
 	shouldTreatAsImagePaste
-} from './pane-layout.ts';
+} from './terminal-helpers.ts';
 import { getBroadcastTargetTabs, pasteTextIntoTerminalTab } from './terminal.ts';
 import { usesBracketedPaste } from './terminal-engine.ts';
 import type { WorkspaceTab } from '../types.ts';

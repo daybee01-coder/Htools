@@ -8,7 +8,7 @@ import { SVG_ICONS } from '../ui/icons.ts';
 import { openConfirmModal } from '../ui/modal.ts';
 import { toast } from '../ui/toast.ts';
 import { bridgeApi } from '../vssh/local-bridge.ts';
-import { addTabToPane } from '../vssh/pane-layout.ts';
+import { addTabToPane } from '../layout/pane-layout.ts';
 import { createRemoteFileStageElement } from '../vssh/remote-file.ts';
 import { activateSshTab, renderVsshWorkspace } from '../vssh/workspace.ts';
 import type { FileEntry } from '../types.ts';

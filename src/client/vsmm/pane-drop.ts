@@ -5,7 +5,7 @@ import {
 	findPaneContainingTab,
 	reorderOrMoveTab,
 	splitPaneWithTab
-} from '../vssh/pane-layout.ts';
+} from '../layout/pane-layout.ts';
 import type { PaneNode } from '../types.ts';
 
 /** 탭을 옮긴 결과. changed가 false이면 레이아웃이 그대로다. */

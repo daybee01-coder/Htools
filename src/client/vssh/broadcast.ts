@@ -6,7 +6,7 @@ import {
 	enableAllBroadcastTabs,
 	enableBroadcastTab,
 	toggleBroadcastShiftClick
-} from './pane-layout.ts';
+} from './terminal-helpers.ts';
 import { persistVsshSessionState } from './session-state.ts';
 import { getAllSshTerminalTabIds, getVsshTabById } from './terminal.ts';
 import { activateSshTab, updateVsshPaneTabBars } from './workspace.ts';

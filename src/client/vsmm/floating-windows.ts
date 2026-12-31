@@ -14,6 +14,7 @@ import {
 	wireVsmmWindowResize
 } from './floating-window-geometry.ts';
 import { vsmmImages } from './images.ts';
+import { saveVsmmNote } from './note-save.ts';
 import {
 	applyFreshNoteToTab,
 	closeVsmmTab,
@@ -225,53 +226,14 @@ export function setVsmmFloatingDirty(win: NoteWindow, dirty: boolean) {
 	renderVsmmWindowDock();
 }
 
-export async function saveVsmmFloatingWindow(win: NoteWindow, silent = false) {
-	if (!win || win.closed) return;
-	const task = saveVsmmFloatingWindowInOrder(win, win.savingPromise, silent);
-	win.savingPromise = task;
-	try {
-		await task;
-	} finally {
-		if (win.savingPromise === task) win.savingPromise = null;
-	}
-}
-
-/** 앞선 저장이 끝난 뒤에 저장한다. 요청이 겹치면 이전 내용이 새 내용을 덮어쓸 수 있다. */
-async function saveVsmmFloatingWindowInOrder(win: NoteWindow, previous: Promise<any> | null, silent: boolean) {
-	const previousSaved = previous ? await previous.then(() => true, () => false) : false;
-	if (win.closed) return;
-	clearTimeout(win.autoSaveTimer);
-	win.autoSaveTimer = null;
-	const note = win.note;
-	if (!note) return;
-	if (previousSaved && !win.dirty) {
-		if (!silent) toast(`“${note.name}” 저장 완료`);
-		return;
-	}
-
-	let payload;
-	let savedRawContent = note.content;
-	if (note.format === 'text') {
-		savedRawContent = win.textarea ? win.textarea.value : note.content;
-		payload = { id: note.id, content: savedRawContent, force: true };
-	} else if (win.bn) {
-		savedRawContent = win.bn.getSerializedContent();
-		payload = { id: note.id, content: savedRawContent, force: true };
-	} else {
-		const md = win.textarea ? win.textarea.value : (note.markdown ?? note.content);
-		payload = { id: note.id, markdown: md, force: true };
-	}
-
-	const { editCount } = win;
-	const saved = await api('/api/vsmm/note', { method: 'PUT', body: payload });
-	if (win.closed) return;
-	win.note = { ...win.note, rev: saved.rev, mtimeMs: saved.mtimeMs, content: savedRawContent };
-	setVsmmFloatingDirty(win, win.editCount !== editCount);
-	const dockedTab = getVsmmTabByNoteId(note.id);
-	if (dockedTab && !dockedTab.dirty) {
-		applyFreshNoteToTab(dockedTab, { ...dockedTab.note, rev: saved.rev, mtimeMs: saved.mtimeMs, content: savedRawContent });
-	}
-	if (!silent) toast(`“${note.name}” 저장 완료`);
+export function saveVsmmFloatingWindow(win: NoteWindow, silent = false) {
+	return saveVsmmNote(win, (noteId, saved, dirty) => {
+		setVsmmFloatingDirty(win, dirty);
+		const dockedTab = getVsmmTabByNoteId(noteId);
+		if (dockedTab && !dockedTab.dirty) {
+			applyFreshNoteToTab(dockedTab, { ...dockedTab.note, rev: saved.rev, mtimeMs: saved.mtimeMs, content: saved.content });
+		}
+	}, silent ? undefined : name => toast(`“${name}” 저장 완료`));
 }
 
 export function syncVsmmFloatingWindowAfterExternalSave(noteId: string, rev: string, mtimeMs: number, savedRawContent: string) {

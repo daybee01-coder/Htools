@@ -1,18 +1,16 @@
 import { copyTextToClipboard } from '../core/clipboard.ts';
 import { state } from '../core/state.ts';
+import { addTabToPane, findPaneContainingTab, getAllPanes } from '../layout/pane-layout.ts';
 import { setSftpPanelVisible } from '../sftp/remote-explorer.ts';
 import { toast } from '../ui/toast.ts';
 import { openLocalBridgeSetupModal, prepareLocalBridgeSshSession } from './local-bridge.ts';
 import {
-	addTabToPane,
 	createMouseReportingFilter,
-	findPaneContainingTab,
 	formatTerminalPastePayload,
 	forwardWheelToProgram,
-	getAllPanes,
 	getBroadcastTargetTabIds,
 	shouldTreatAsImagePaste
-} from './pane-layout.ts';
+} from './terminal-helpers.ts';
 import { createGhosttyImeAddon, ghostty, usesBracketedPaste } from './terminal-engine.ts';
 import { createTerminalImeAddon } from './terminal-ime.ts';
 import {

@@ -14,7 +14,8 @@
 		"build:web": "node scripts/build.mjs",
 		"pretest": "npm run build",
 		"test": "node --test \"tests/{server,agent,client}/*.test.mjs\"",
-		"test:ime": "node --test \"tests/browser/*.browser.mjs\""
+		"test:browser": "node --test \"tests/browser/*.browser.mjs\"",
+		"test:ime": "node --test tests/browser/xterm.browser.mjs tests/browser/ghostty.browser.mjs"
 	},
 	"engines": {
 		"node": ">=20"
